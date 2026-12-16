@@ -170,7 +170,8 @@ export class StatIndex {
     return null;
   }
 
-  /** The mods of an item's lines, each stat once; a mod worded over two or three lines read whole. */
+  /** The mods of an item's lines, each matched line kept (two life rolls stay two filters for the player to tick);
+   * a mod worded over two or three lines read whole. The search merges same-id filters when it runs. */
   mods(lines: string[]): ModFilter[] {
     const out: ModFilter[] = [];
     let head: ModHead | null = null;
@@ -187,7 +188,7 @@ export class StatIndex {
         if (m) i += more;
       }
       if (m && head?.tier !== undefined) m.tier = head.tier;
-      if (m && !out.some((o) => o.id === m.id)) out.push(m);
+      if (m) out.push(m);
     }
     return out;
   }

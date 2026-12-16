@@ -58,8 +58,7 @@ pub fn dump_misses() {
     let Some(misses) = MISSES.lock().unwrap().clone() else { return };
     let mut list: Vec<_> = misses.into_iter().collect();
     list.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
-    let text: String = list.iter().map(|(s, n)| format!("{n}	{s}
-")).collect();
+    let text: String = list.iter().map(|(s, n)| format!("{n}	{s}\n")).collect();
     let _ = std::fs::write(path, text);
 }
 
@@ -999,6 +998,31 @@ mod tests {
         assert_eq!(
             t("Max allowed is 11. You have 16 non-item/non-granted gem groups allocated.").as_deref(),
             Some("最多允许 11 个。你当前有 16 个非物品/非授予的宝石组。")
+        );
+        assert_eq!(
+            t("You have too many gem groups allocated. Max allowed is 9. You have 12 non-item/non-granted gem groups allocated.")
+                .as_deref(),
+            Some("你配置了过多的宝石组。最多允许 9 个。你当前有 12 个非物品/非授予的宝石组。")
+        );
+        assert_eq!(
+            t("You do not meet the Dexterity requirement of Wind Dancer").as_deref(),
+            Some("你未满足 风舞者 的敏捷需求")
+        );
+        assert_eq!(t("Mana Leech Amount").as_deref(), Some("魔力偷取量"));
+        assert_eq!(t("Legacy of Quicksilver").as_deref(), Some("水银遗产"));
+        assert_eq!(t("Legacy of Jade").as_deref(), Some("青玉遗产"));
+        assert_eq!(t("Legacy of Silver").as_deref(), Some("白银遗产"));
+        assert_eq!(
+            t("Shades have 12% increased maximum Life").as_deref(),
+            Some("幽影生命上限提高 12%")
+        );
+        assert_eq!(
+            t("Tip: Press Ctrl+D in the Items tab to disable the display of stat differences.").as_deref(),
+            Some("提示: 可在物品页使用 Ctrl+D 关闭差异统计.")
+        );
+        assert_eq!(
+            t("Rivers of power coursed through their veins.").as_deref(),
+            Some("力量的河流曾于他们血管中奔涌。")
         );
     }
 

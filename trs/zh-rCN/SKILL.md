@@ -7,13 +7,21 @@ as they do.
 
 ## Names
 
-- Never invent a name. A unique, base, skill, gem, passive or keystone is translated only by the dictionary's row
-  for it; leave out a line whose name it has not.
+- Never invent a name. A unique, base, skill, gem, passive, keystone, flask, mod family, or minion proper noun is
+  translated only by a dictionary row, or—if the dictionary has none—by the Simplified Chinese page on
+  [流放编年史 / 流亡编年史](https://poedb.tw) (`poedb.tw/{lang}/…` / `poe2db.tw/{lang}/…`; `lang`: `us` English,
+  `cn` 简体, `tw` 繁体, `kr` Korean, `jp` Japanese; English page name with `_`, same across languages). Use **`cn`**
+  for `zh-rCN`. Leave out a line whose name neither source has. Do not guess, transliterate, or copy
+  Traditional/community names. See `.cursor/rules/poe-proper-names.mdc` for the full language table.
+- Prefer an existing `trs/zh-rCN/` row (including `tencent/` and `tencent-poe2/`). When only the chronicle has it,
+  add the row to a POBT file (`POBT.csv`, `POBT-items.csv`, …) and cite the chronicle URL.
 - A support gem's name ends with `（辅）`, most often full-width (the game's rows have both: follow a row of the same
   gem if there is one): `Greater Chain Support` → `高阶连锁（辅）`. In a mod that names it, without `(辅)`: `插入的技能石被 {0} 级的护体辅助`.
 - A rare's name is its two words from `stats_words_*.csv`, a space between: `Apocalypse Glisten` → `天启 色泽`.
 - A Foulborn unique: `秽生` before the unique's name: `Foulborn The Gull` → `秽生鸥喙`.
 - A Vaal skill: `瓦尔：` + the skill: `Vaal Clarity` → `瓦尔：清晰`.
+- Chronicle examples: `Wind Dancer` → `风舞者`; Mageblood legacies `Legacy of Quicksilver` / `Jade` / `Silver` →
+  `水银遗产` / `青玉遗产` / `白银遗产` ([poe2db Mageblood](https://poe2db.tw/cn/Mageblood)).
 
 ## Words
 

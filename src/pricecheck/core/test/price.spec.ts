@@ -60,6 +60,21 @@ test("a rare by its base, never its name, any rarity but unique; its mods at nin
   expect((q2.stats as { filters: unknown[] }[])[0].filters).toHaveLength(1);
 });
 
+test("two ticked rolls of the same stat add up in the search", () => {
+  const life42: ModFilter = { ...life, text: "+42 to maximum Life", value: 42, min: 37.8, on: true };
+  const life236: ModFilter = { ...life, text: "+236 to maximum Life", value: 236, min: 212.4, on: true };
+  const item = copied("Item Class: Body Armours", "Rarity: Rare", "Sky Shell", "Plumed Raiment", "--------", "Item Level: 81");
+  const f = defaultFilters(item, [life42, life236], { spread: 0 });
+  f.mods = [life42, life236];
+  expect(searchOf(item, f).query.stats).toEqual([
+    { type: "and", filters: [{ id: life.id, value: { min: 250.2 }, disabled: false }] },
+  ]);
+  // only the rolls the player keeps
+  expect(searchOf(item, { ...f, mods: [{ ...life42, on: false }, life236] }).query.stats).toEqual([
+    { type: "and", filters: [{ id: life.id, value: { min: 212.4 }, disabled: false }] },
+  ]);
+});
+
 test("an item's defences, a weapon's damage per second, its influences, split and synthesised", () => {
   const item = copied(
     "Item Class: Body Armours",

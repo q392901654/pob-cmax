@@ -1,11 +1,13 @@
 # 翻译数据来源 / Source
 
+**专有名词（装备、技能、宝石、天赋等）以 [流放编年史](https://poedb.tw) / [流亡2编年史](https://poe2db.tw) 简体页为准；词典没有时查编年史，禁止自创译名。** 详见 `zh-rCN/SKILL.md` Names 与 `.cursor/rules/poe-proper-names.mdc`。
+
 本目录下的翻译数据（`zh-rCN`、`zh-rTW`、`ko-KR` 中的 CSV 文件，以及 `languages.json`）
 来自 [PoeCharm2](https://github.com/Chuanhsing/PoeCharm2) 项目的 `Data/Translate` 目录，
 版权归 PoeCharm2 的作者与贡献者所有。
 
 - 上游仓库：https://github.com/Chuanhsing/PoeCharm2
-- 复制自提交：`2b44c5780c6d39f52f5c95529a2b9536b85c152f`（2025-12-26）
+- 复制自提交：`2e6bdc4879e89518ae92c40c95e7896cac141d55`（2026-11-25）
 - `languages.json` 即上游的 `Data/Translate.json`
 
 The translation data in this directory comes from the `Data/Translate` directory of

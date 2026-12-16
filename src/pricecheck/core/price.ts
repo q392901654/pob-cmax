@@ -244,7 +244,19 @@ export function searchOf(item: CopiedItem, f: PriceFilters, game: Game = "poe1")
   for (const [key, site] of EITHERS[game]) if (f[key] !== "any") put("misc_filters", site, either(f[key]));
   if (game === "poe1") for (const [influence, e] of Object.entries(f.influences)) if (e !== "any") put("misc_filters", `${influence}_item`, either(e));
   if (Object.keys(filters).length) query.filters = filters;
-  const stats = f.mods.filter((m) => m.on).map((m) => ({ id: m.id, value: value(m), disabled: false }));
+  // the site has one filter per stat id: same-id rolls the player ticked (two life prefixes) add up
+  const stats: { id: string; value: Record<string, number>; disabled: false }[] = [];
+  for (const m of f.mods) {
+    if (!m.on) continue;
+    const v = value(m);
+    const had = stats.find((s) => s.id === m.id);
+    if (!had) {
+      stats.push({ id: m.id, value: v, disabled: false });
+      continue;
+    }
+    if (v.min !== undefined) had.value.min = (had.value.min ?? 0) + v.min;
+    if (v.max !== undefined) had.value.max = (had.value.max ?? 0) + v.max;
+  }
   query.stats = [{ type: "and", filters: stats }];
   return { query, sort: { price: "asc" } };
 }

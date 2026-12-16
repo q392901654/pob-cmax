@@ -21,10 +21,12 @@ import { isTencent, leagueList, loadLeague, loadMarketRealm, type Realm } from "
 import type { Game } from "../editor/session";
 import { type Clip, copiedSince } from "./core/clipboard";
 import { type CopiedItem, parseItem, SITE_WORDS, searchedNames, siteNamed } from "./core/item";
+import { parsePobItem } from "./core/pob";
 import type { Listing, Offer } from "./core/listing";
 import { bulkCurrencies, defaultFilters, hasBulkExchange, isBulk, type PriceFilters, priceOptions, type PseudoMod, type StartOptions, type Status, searchOf, startMods, staticIdOf } from "./core/price";
 import { totalsOf } from "./core/pseudo";
 import { type SiteStat, StatIndex } from "./core/stats";
+import { tradeSiteUrl } from "./trade-url";
 
 export interface PriceCheckSettings {
   /** The hotkey copies the item under the pointer and prices it. */
@@ -230,6 +232,21 @@ async function namedFor(item: CopiedItem, language: CopiedItem["language"]): Pro
   const names = searchedNames(item);
   const found = names.length ? await Pob.tradeEnglishNames(words.trs, JSON.stringify(names)).catch(() => "[]") : "[]";
   return siteNamed(item, language, JSON.parse(found || "[]") as (string | null)[]);
+}
+
+/** A trade site URL for POB's raw item text (or a game copy), as the price check's default filters would search it;
+ * null when the text is not an item or no league is known. Does not ask the site. `type`: POB's `item.type`. */
+export async function tradeUrlOf(text: string, type?: string): Promise<string | null> {
+  const item = parsePobItem(text, type) ?? parseItem(text);
+  if (!item) return null;
+  const game = appGame();
+  const realm = await loadMarketRealm(game);
+  const league = await leagueOf(realm).catch(() => null);
+  if (!league) return null;
+  if (isBulk(item) && hasBulkExchange(realm.host)) return tradeSiteUrl(realm, league, item, null, game);
+  const index = await statsOf(game, item.language).catch(() => new StatIndex([], item.language));
+  const filters = defaultFilters(item, isBulk(item) ? [] : modsOf(item, index, game), startOptions(game));
+  return tradeSiteUrl(realm, league, item, filters, game);
 }
 
 /** Prices `text` when it is an item copied; null when it is not one. */

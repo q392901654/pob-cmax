@@ -20,10 +20,10 @@ import { Badge, Button, Card, Checkbox, Empty, IconButton, Input, NumberField, S
 import { t, tx } from "../market/data/i18n";
 import { Page } from "../market/ui/Page";
 import { trim } from "../market/ui/format";
-import { followState, leagueLockOf, realmNameOf, realmsOf, siteQuery } from "../editor/market-realm";
+import { followState, leagueLockOf, realmNameOf, realmsOf } from "../editor/market-realm";
 import { currentLeague } from "../editor/leagues";
 import { ageOf, listingRows, offerRows, offerSides, stackValue } from "./core/listing";
-import { type Either, type PriceFilters, priceOptions, type Range, rollFloor, searchOf, type Status } from "./core/price";
+import { type Either, type PriceFilters, priceOptions, type Range, rollFloor, type Status } from "./core/price";
 import type { ModFilter } from "./core/stats";
 import { follow, placement, type Point, type Rect, rectToPoints, type ScreenDisplay, toPoints } from "./core/window";
 import {
@@ -40,6 +40,7 @@ import {
   siteLeagues,
   startPriceCheck,
 } from "./store";
+import { tradeSiteUrl } from "./trade-url";
 
 /** A currency of the trade site (its id: "divine") in the player's words: 神圣石, Divine Orb. */
 const currencyName = (id: string) => {
@@ -275,8 +276,8 @@ function Filters(props: { c: Checked; f: PriceFilters; set: (change: Partial<Pri
       </If>
       <If when={f().mods.length}>
         <View class="border-t border-border/40">
-          <Each of={f().mods} key={(m) => m.id}>
-            {(m) => <ModRow m={m()} onSubmit={props.onSubmit} onChange={(next) => props.set({ mods: f().mods.map((x) => (x.id === m().id ? next : x)) })} />}
+          <Each of={f().mods} key="index">
+            {(m, i) => <ModRow m={m()} onSubmit={props.onSubmit} onChange={(next) => props.set({ mods: f().mods.map((x, j) => (j === i() ? next : x)) })} />}
           </Each>
         </View>
       </If>
@@ -409,10 +410,7 @@ function siteSearchUrl(c: Checked, f: PriceFilters | null, league: string | null
   if (c.tradeUrl && !changed) return c.tradeUrl;
   const realm = [...realmsOf("poe1"), ...realmsOf("poe2")].find((r) => r.id === c.realm);
   if (!realm || !league) return null;
-  const api = realm.realm === "poe2" ? "trade2" : "trade";
-  if (!f) return `${realm.host}${api}/exchange/${encodeURIComponent(league)}`;
-  const q = siteQuery(realm, JSON.stringify({ query: searchOf(c.item, f, gameOf(c)).query }));
-  return `${realm.host}${api}/search/${encodeURIComponent(league)}?q=${encodeURIComponent(q)}`;
+  return tradeSiteUrl(realm, league, c.item, f, gameOf(c));
 }
 
 const STATUSES: Status[] = ["securable", "online", "any"];

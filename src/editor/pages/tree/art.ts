@@ -154,11 +154,13 @@ export function drawSprite(cx: CanvasRenderingContext2D, art: Art, s: number, x:
   const hw = sp[5] * k;
   const hh = sp[6] * k;
   if (half) {
-    cx.drawImage(url, sx, sy, sw, sh, x - hw, y - hh * 2, hw * 2, hh * 2);
+    // PSGroupBackground3 and the like are only the top half; DrawAsset / AtlasCanvas mirror it below at
+    // the sprite's own height (hh), not 2×hh — stretching doubled each half and erased the ring look.
+    cx.drawImage(url, sx, sy, sw, sh, x - hw, y - hh, hw * 2, hh);
     cx.save();
     cx.translate(x, y);
     cx.scale(1, -1);
-    cx.drawImage(url, sx, sy, sw, sh, -hw, -hh * 2, hw * 2, hh * 2);
+    cx.drawImage(url, sx, sy, sw, sh, -hw, -hh, hw * 2, hh);
     cx.restore();
   } else {
     cx.drawImage(url, sx, sy, sw, sh, x - hw, y - hh, hw * 2, hh * 2);

@@ -468,5 +468,20 @@ return function(s)
 		return { id = item.id }
 	end
 
+	-- An item's text as POB's Copy gives it (Item:BuildRaw), without what only POB's files need of it; its type for
+	-- the trade site's Item Class (Ring → Rings), so the editor can make a market search URL as the price check does.
+	function ops.raw(a)
+		local t = tab()
+		local id = math.floor(tonumber(a.id) or 0)
+		local item = assert(t.items[id], "no such item")
+		local lines = { }
+		for line in (item:BuildRaw() .. "\n"):gmatch("(.-)\n") do
+			if not line:match("^Unique ID:") and not line:match("^%a+BasePercentile:") then
+				lines[#lines + 1] = line
+			end
+		end
+		return { text = table.concat(lines, "\n"), type = item.type }
+	end
+
 	return ops
 end

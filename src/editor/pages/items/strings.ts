@@ -45,6 +45,9 @@ const STRINGS = {
     realmKorea: "Korea",
     league: "League",
     copyLink: "Copy link",
+    copyLinkHint: "Copy a trade site search for this item, as the price check would",
+    copyLinkDone: "Trade link copied",
+    copyLinkFailed: "Could not make a trade link for this item",
   },
   "zh-rCN": {
     itemSet: "装备套装",
@@ -89,6 +92,9 @@ const STRINGS = {
     realmKorea: "韩服",
     league: "赛季",
     copyLink: "复制链接",
+    copyLinkHint: "按查价器默认条件生成市集搜索链接并复制",
+    copyLinkDone: "已复制市集链接",
+    copyLinkFailed: "无法为这件物品生成市集链接",
   },
   "zh-rTW": {
     itemSet: "裝備套裝",
@@ -133,6 +139,9 @@ const STRINGS = {
     realmKorea: "韓服",
     league: "聯盟",
     copyLink: "複製連結",
+    copyLinkHint: "依查價器預設條件產生交易所搜尋連結並複製",
+    copyLinkDone: "已複製交易連結",
+    copyLinkFailed: "無法為這件物品產生交易連結",
   },
   "ko-KR": {
     itemSet: "아이템 세트",
@@ -177,6 +186,9 @@ const STRINGS = {
     realmKorea: "한국",
     league: "리그",
     copyLink: "링크 복사",
+    copyLinkHint: "시세 조회의 기본 조건으로 거래소 검색 링크를 복사합니다",
+    copyLinkDone: "거래소 링크를 복사했습니다",
+    copyLinkFailed: "이 아이템의 거래소 링크를 만들 수 없습니다",
   },
 } as const;
 

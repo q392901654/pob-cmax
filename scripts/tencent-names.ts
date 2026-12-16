@@ -13,7 +13,7 @@ import { currentLeague, sources } from "../core/ninja";
 
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
 const TENCENT = "https://poe.game.qq.com/api/trade/data";
-const POECHARM = "https://raw.githubusercontent.com/Chuanhsing/PoeCharm2/2b44c5780c6d39f52f5c95529a2b9536b85c152f/Data/Translate/zh-rCN";
+const POECHARM = "https://raw.githubusercontent.com/Chuanhsing/PoeCharm2/2e6bdc4879e89518ae92c40c95e7896cac141d55/Data/Translate/zh-rCN";
 const POECHARM_FILES = [
   "Uniques.txt.csv",
   "Items_Accessories.txt.csv",

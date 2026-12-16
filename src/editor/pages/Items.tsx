@@ -4,7 +4,7 @@
 import { resource, Scroll, signal, View } from "nsh";
 import { Badge, Button, Empty, FADE, type GameTipHeader, Icon, IconButton, type IconName, Row, Card, ProgressBar, Segmented, Select, Checkbox, Text } from "../../ui";
 import { GameArt } from "../art";
-import { CopyName, copyName, marketKind, marketName } from "../copy";
+import { CopyName, CopyTradeLink, copyName, copyTradeLink, marketKind, marketName } from "../copy";
 import { plain } from "../ColoredText";
 import { t, tr } from "../i18n";
 import { build } from "../session";
@@ -365,8 +365,15 @@ function SlotRow(props: {
         </Row>
         <SlotSelect slot={props.row} itemOf={props.itemOf} label={slotLabel(props.row)} class="flex-1" />
         {/* a slot with nothing keeps the room, so the drop-downs line up */}
-        <View class="w-6">
-          <If when={props.item}>{(it) => <CopyName english={marketName(it())} kind={marketKind(it())} />}</If>
+        <View class="w-12 flex-row items-center justify-end">
+          <If when={props.item}>
+            {(it) => (
+              <>
+                <CopyName english={marketName(it())} kind={marketKind(it())} />
+                <CopyTradeLink id={it().id} />
+              </>
+            )}
+          </If>
         </View>
         <If when={itemSearchDialog()}>
           <IconButton icon="search" size="sm" label={`${s("market")}: ${slotLabel(props.row)}`} onPress={props.onSearch} />
@@ -397,6 +404,7 @@ function ItemRow(props: { item: ItemInfo; equipped: boolean; selected: boolean; 
         </If>
       </Row>
       <CopyName english={marketName(props.item)} kind={marketKind(props.item)} />
+      <CopyTradeLink id={props.item.id} />
     </ItemHover>
   );
 }
@@ -502,6 +510,7 @@ function Detail(props: {
               </Text>
               <View class="flex-row items-center gap-2">
                 <Button size="md" icon="copy" label={t("copyName")} onPress={() => void copyName(marketName(it()), marketKind(it()))} />
+                <Button size="md" icon="link" label={s("copyLink")} tooltip={s("copyLinkHint")} onPress={() => void copyTradeLink(it().id)} />
                 <If when={canEquip()}>
                   <Button variant="primary" size="md" label={s("equip")} disabled={build.busy()} onPress={() => void equipItem(it().id)} />
                 </If>

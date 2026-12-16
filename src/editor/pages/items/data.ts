@@ -62,6 +62,9 @@ export type ItemTooltip = { lines: TipLine[]; compares?: Compare[]; header?: Gam
 /** POB's tooltip of an item; with `slot`, compared against that slot. */
 export const tooltipOf = (id: number, slot?: string) => pob<ItemTooltip>("items.tooltip", { id, slot });
 
+/** An item's text as POB's Copy gives it, and its type for a market search URL. */
+export const rawOf = (id: number) => pob<{ text: string; type?: string }>("items.raw", { id });
+
 /** Equips item `id` (0 for none) in `slot` by choosing it in POB's drop-down of that slot. */
 export function equip(slot: SlotInfo, id: number) {
   const index = (slot.ids ?? []).indexOf(id);

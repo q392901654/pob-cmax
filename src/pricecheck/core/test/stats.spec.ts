@@ -30,12 +30,13 @@ test("an English item's mods: their kind by their mark, a range's average, reduc
   expect(index.match("Item Level: 84")).toBeNull();
 });
 
-test("a Tencent item's mods in Tencent's words, each stat once", () => {
+test("a Tencent item's mods in Tencent's words; reduced as the same stat negated", () => {
   const item = parseItem("物品类别: 戒指\n稀 有 度: 稀有\n末日之环\n红玉戒指\n--------\n物品等级: 81\n--------\n+78 最大生命\n法术伤害提高 20%\n法术伤害降低 5%")!;
   const mods = new StatIndex(STATS, "zh-CN").mods(item.body);
   expect(mods.map((m) => [m.id, m.value])).toEqual([
     ["explicit.stat_3299347043", 78],
     ["explicit.stat_2974417149", 20],
+    ["explicit.stat_2974417149", -5],
   ]);
   // a mod Tencent's items word otherwise than its site: by either wording
   const index = new StatIndex(STATS, "zh-CN");
@@ -43,6 +44,28 @@ test("a Tencent item's mods in Tencent's words, each stat once", () => {
   expect(index.match("25% 移动速度提高")).toMatchObject({ id: "explicit.stat_2250533757", value: 25 });
   // a language with no words for the stats has no mods
   expect(new StatIndex(STATS, "ko").size).toBe(0);
+});
+
+test("two rolls of the same stat stay two filters (hybrid life and a plain life)", () => {
+  const index = new StatIndex(
+    [
+      { id: "explicit.stat_3299347043", text: "+# to maximum Life", type: "explicit", zh: ["+# 生命上限"] },
+      { id: "explicit.stat_es_pct", text: "#% increased Energy Shield", type: "explicit", zh: ["能量护盾提高 #%"] },
+    ],
+    "zh-CN",
+  );
+  const mods = index.mods([
+    '{ 前缀属性 "教宗的" (等阶：1) — 生命, 能量护盾 }',
+    "能量护盾提高 39 (39-42)%",
+    "+42 (42-49) 生命上限",
+    '{ 前缀属性 "全盛的" (等阶：1) — 生命 }',
+    "+236 (225-250) 生命上限",
+  ]);
+  expect(mods.map((m) => [m.id, m.value, m.tier])).toEqual([
+    ["explicit.stat_es_pct", 39, 1],
+    ["explicit.stat_3299347043", 42, 1],
+    ["explicit.stat_3299347043", 236, 1],
+  ]);
 });
 
 test("the advanced copy: each mod's kind and tier by its head, its rolls' ranges dropped, a mod over two lines whole", () => {

@@ -50,7 +50,7 @@ Lacerate,破空斩
 "Mirror Arrow",魅影射击
 "Pestilent Strike",致疫打击
 "Phase Run",暗影迷踪
-"Plague Bearer",灾难使徒
+"Plague Bearer",瘟疫使者
 "Poacher's Mark",盗猎者印记
 Precision,精准
 Puncture,放血
@@ -96,7 +96,7 @@ Clarity,清晰
 "Cold Snap",霜暴
 "Vaal Cold Snap",瓦尔：霜暴
 Conductivity,导电
-Contagion,顽疾
+Contagion,瘟疫
 "Conversion Trap",迷魅陷阱
 Convocation,号召
 "Dark Pact",暗夜契约
@@ -192,7 +192,7 @@ Cleave,劈砍
 Determination,坚定
 "Devouring Totem",吞噬图腾
 "Dominating Blow",霸气之击
-"Dread Banner",恐怖之旗
+"Dread Banner",恐怖战旗
 Earthquake,震地
 "Vaal Earthquake",瓦尔：震地
 "Enduring Cry",坚决战吼
@@ -314,7 +314,7 @@ Enlighten,启蒙(辅)
 "Increased Critical Strikes",提高暴击（辅）
 "Infernal Legion",炎军（辅）
 "Infused Channelling",灌能吟唱(辅)
-Innervate,亢奋
+Innervate,闪电支配
 Intensify,法术凝聚（辅）
 "Item Rarity",物品稀有度增幅(辅)
 "Lightning Penetration",闪电穿透
@@ -418,7 +418,7 @@ Spellslinger,法术节魔
 Archmage,大法师
 "Awakened Increased Area of Effect",增大范围（强辅）
 "Awakened Elemental Damage with Attacks",武器元素伤害（强辅）
-"Sniper's Mark",狙击之印
+"Sniper's Mark",狙击印记
 "Splitting Steel",分裂钢刃
 "Creeping Frost",电光寒霜
 "Blazing Salvo",怒炎穿心
@@ -491,7 +491,7 @@ Absolution,赦罪
 "Battlemage's Cry",魔武战号
 Boneshatter,七伤破
 "Corrupting Fever",腐灼热瘟
-"Defiance Banner",抗争之旗
+"Defiance Banner",抗争战旗
 "Explosive Concoction",爆破灵药
 Exsanguinate,赤炼魔光
 "Eye of Winter",凛冬之眼
@@ -682,7 +682,7 @@ Blink,闪现
 Malice,怨毒
 "Hammer of the Gods",诸天之锤
 "Living Bomb",活动炸弹
-Stampede,溃败
+Stampede,奔踏
 "Shield Wall",盾墙
 "Fortifying Cry",坚韧战吼
 "Ember Fusillade",灰烬连射
@@ -809,7 +809,7 @@ Future-Past,未来的过去
 "Abyssal Apparition",深渊幻象
 "Close Combat I","近战 I"
 "Close Combat II","近战 II"
-Enervation,弱能
+Enervation,衰退
 "Chance to Freeze",冻结几率
 "Essence Harvest",收割精华
 Invocation,祈求
@@ -874,8 +874,8 @@ Devastate,摧残
 "Infernal Legion II","炎军 II"
 "Infernal Legion III","炎军 III"
 "Fire Attunement",火焰协调
-"Efficiency I","高效 I"
-"Efficiency II","高效 II"
+"Efficiency I","效能 I"
+"Efficiency II","效能 II"
 Premeditation,先见之明
 "Raging Cry",愤怒战吼
 "Armour Demolisher I","护甲破坏者 I"
@@ -926,7 +926,7 @@ Shock,感电
 "Projectile Deceleration I","投射物减速 I"
 "Projectile Deceleration II","投射物减速 II"
 "Vilenta's Propulsion",薇伦塔之推进
-Electrocute,电殛
+Electrocute,触电
 "Overabundance I","冗余 I"
 "Overabundance II","冗余 II"
 "Overabundance III","冗余 III"
@@ -1016,7 +1016,7 @@ Stormfire,风暴之炎
 "Feeding Frenzy I","狂噬 I"
 "Feeding Frenzy II","狂噬 II"
 "Heightened Curse",强效诅咒
-"Corpse Conservation",灵盒留存
+"Corpse Conservation",灵柩留存
 "Cold Attunement",冰霜协调
 "Rapid Casting I","快速施法 I"
 "Rapid Casting II","快速施法 II"
@@ -1169,7 +1169,7 @@ Clash,形势逆转
 Malady,错乱病症
 Dazzle,眩目
 Syzygy,朔望
-Unyielding,不折
+Unyielding,不屈
 Desperation,孤注一掷
 Overextend,竭力痛击
 Excoriate,严厉申斥
@@ -1320,6 +1320,8 @@ Durability,耐久度
 "Hydra Familiar",九头蛇使魔
 "Called Shots",言出箭随
 "Hand of Chayula",夏乌拉之手
+"Herald of Chayula",夏乌拉之捷
+"Tear Through Reality",撕裂现实
 "Elemental Invocation",元素祈求
 "Reaper's Invocation",收割祈求
 "Cast on Block",格挡时施放
@@ -1399,7 +1401,7 @@ Expand,扩展
 "Kelari, the Tainted Sands",凯拉里，污秽沙暴
 "Kelari's Deception",凯拉里之诡计
 "Kelari's Judgment",凯拉里之审判
-"Kelari's Malediction",凯拉里的诅咒
+"Kelari's Malediction",凯拉里之诅咒
 "Align Fate",命运同调
 "Moment of Vulnerability",脆弱瞬间
 "Mirage Deadeye",蜃影神射
@@ -1424,7 +1426,7 @@ Shred,狼爪撕裂
 "Arctic Howl",极地战嚎
 Electromagnetism,电磁力场
 "Dominus' Grasp",神主之握
-"Atziri's Call",阿兹里的召唤
+"Atziri's Call",阿兹里的呼唤
 "Atziri's Communion",阿兹里的圣礼
 "Atziri's Impatience",阿兹里的焦躁
 "Dreamer's Knell",幻梦者的丧钟
@@ -1433,7 +1435,7 @@ Electromagnetism,电磁力场
 "Khatal's Rejuvenation",卡哈塔的复苏
 "Morgana's Tempest",莫甘娜的暴风
 "Navira's Oasis",纳薇拉之绿洲
-"Creeping Chill",蔓延寒霜
+"Creeping Chill",蔓延霜寒
 Briarpatch,荆刺之缚
 "Eternal Rage",永恒狂怒
 "Savage Fury",凶蛮怒火
@@ -1470,5 +1472,215 @@ Gorge,狼吞虎咽
 "Catalysing Elements",元素催化
 "Nova Projectiles II","新星投射物 II"
 "Charged Mark",充能印记
+"Holy Sweep",神圣横扫
+"Holy Hammers",神圣之锤
+"Shield of Light",光明之盾
+"Holy Strike",神圣打击
+"Divine Blast",神圣冲击
+"Multiple Projectiles",多重投射（辅）
+"Greater Spell Cascade",高阶多重施法范围（辅）
+Eclipse,月蚀（辅）
+"Invert the Rules",逆转规则（辅）
+"Cast on Ward Break",结界破碎时释放（辅）
+Ward,结界（辅）
+"Vaal Sacrifice",瓦尔献祭（辅）
+"Greater Spell Echo",高阶施法回响（辅）
+"Vaal Temptation",瓦尔诱惑（辅）
+Machinations,诡诈阴谋（辅）
+Pyre,燃焰（辅）
+Bonespire,白骨尖塔（辅）
+Foulgrasp,邪秽之握（辅）
+Hiveborn,裂隙虫群（辅）
+"Scornful Herald",蔑视使者（辅）
+"Cull the Weak",弱肉强食（辅）
+"Greater Ancestral Call",高阶先祖召唤（辅）
+Fissure,裂缝（辅）
+Hextoad,魔蛊蟾蜍（辅）
+Hexpass,魔蛊通道（辅）
+"Greater Fork",高阶分裂（辅）
+"Greater Chain",高阶连锁（辅）
+"Lethal Dose",致死剂量（辅）
+Companionship,忠诚伙伴（辅）
+"Divine Sentinel",神圣哨兵（辅）
+Annihilation,抹灭（辅）
+Edify,启发（辅）
+Invention,发明（辅）
+"Greater Kinetic Instability",高阶念动失稳（辅）
+"Cooldown Recovery",冷却回复（辅）
+Voidstorm,虚空风暴（辅）
+"Void Shockwave",虚空震波（辅）
+"Eldritch Blasphemy",古神亵渎（辅）
+Gluttony,暴食（辅）
+Overheat,过热（辅）
+"Greater Multistrike",高阶多重打击（辅）
+Congregation,亡灵大军（辅）
+Frostmage,寒霜法师（辅）
+"Greater Devour",高阶吞噬（辅）
+Magnetism,磁力（辅）
+"Greater Unleash",高阶释出（辅）
+Pacifism,和平主义（辅）
+"Bloodsoaked Banner",血染旗帜（辅）
+"Minion Pact",随从契约（辅）
+"Harrowing Throng",亡灵大军（辅）
+"Unholy Trinity",不洁三体（辅）
+"Overloaded Intensity",过载强度（辅）
+Transfusion,渗透（辅）
+Excommunicate,神圣驱逐(辅）
+Exemplar,英勇典范（辅）
+"Blessed Call",祝福呼唤（辅）
+Hallow,圣化（辅）
+"Azmerian Wolf",阿兹莫里巨狼
+"Mist Raven",雾鸦
+"Spiraling Conspiracy",鸦群密谋
 "Virtuous Barrier",美德壁垒
-"Essence of Virtue",美德精华
+"Rite of Restoration",恢复圣仪
+"Coiling Bolts",盘绕魔弹
+"Crushing Fear",恐惧终结
+"Sanguine Revelry",嗜血狂宴
+Grenade,榴弹
+"Vivid Stampede",雄鹿践踏
+"Wild Protector",野性守护
+"Hollow Focus",虚空钟灵
+"Hollow Resonance",虚空和鸣
+"Primal Bounty",枭羽馈赠
+"The Stars Answer",群星召唤
+"Archon of Chayula",夏乌拉执政官
+"Wildwood's Gifts",荒林之赐
+"Righteous Descent",正义天降
+"Starborn Onslaught",星辰冲击
+"Azmerian Swarms",阿兹莫里虫群
+"Harbinger of Madness",疯魔先驱
+"Soaring Midnight",午夜翱翔
+"Midnight Zenith",午夜天顶
+"Kinetic Bash",动能重击
+Leylines,地脉
+"Frostflame Nova",霜焰新星
+"Hollow Shell",虚空之壳
+"Molten Shower",熔岩骤雨
+"Powered by Verisium",维金供能
+Refutation,反制
+Repulsion,斥退
+"Triskelion Cascade",三耀辉轮
+"Gelid Palm",寒冰掌
+Skyfall,天降杀机
+"Detonate Living",活体引爆
+"Animus Exchange",命源交换
+"Bitter Dead",苦涩死亡
+"Eternal March",永恒行军
+"Grim Pillars",阴森之柱
+"Verisium Manifestations",维金化形
+"Remnants of Kalguur",卡古兰残片
+"Wardbound Minions",结界仆从
+"Fragments Of The Past",往昔碎片
+"Conductive Runes",导电符文
+"Herald of the Royal Queen",皇后之捷
+"Runic Reprieve",符文援护
+"Voltaic Barrier",电能屏障
+"Explosive Transmutation",烈性转化
+"Rain of Blades",刀刃之雨
+"Smash to Smithereens",碎甲崩灭
+"Her Declaration",她的宣言
+"Prototype Seventeen",原型十七
+"Seraph's Heart",炽天使之心
+"Uhtred's Rite",乌崔德仪式
+"Trickster's Shard",欺诈者碎片
+"Arbiter's Reach",仲裁官之握
+"Tangmazu's Thurible",唐玛祖的香炉
+"Esh's Prowess",艾许的骁勇
+"Breachlord's Rift",裂隙领主的分歧
+"Breachlord's Amalgam",裂隙领主的融合体
+"Vruun's Aftermath",弗伦的余波
+"Vruun's Inevitability",弗伦的必然
+"Uhtred's Constellation",乌崔德的星图
+"Medved's Felling",梅德维德的砍伐
+"Vorana's Siege",沃拉娜的围城
+"Styrn's Mountain",斯泰恩的山岳
+"Styrn's Ferocity",斯泰恩的凶残
+"Styrn's Anthem",斯泰恩的颂歌
+"Catha's Brilliance",卡莎的光辉
+"Mórrigan's Insight",莫丽根的洞察
+"Morrigan's Insight",莫丽根的洞察
+"Tul's Avalanche",托沃的雪崩
+"Minion Splash I","召唤生物溅射伤害 I"
+"Minion Splash II","召唤生物溅射伤害 II"
+"Concussive Runes",震荡符文
+"Runic Infusion",符文灌注
+"Olroth's Hubris",欧罗什的傲慢
+"Runeforged Blades",符文之刃
+"Runic Extraction",符文提取
+"Scouring Flame",涤罪之火
+"Fist Of Kalguur",卡古兰之拳
+"Healing Runes",治疗符文
+"Olroth's Conviction",欧罗什的信念
+"Hollow Form",虚空魅影
+"Spirit Vessel",灵魂容器
+"Animus Splinters",命源碎片
+Conceal,隐匿
+Excision,剜除
+Passives in Radius of Indomitable Will can be Allocated,【不屈意志】范围内的天赋可以配置
+"Supports Skills which create Remnants, allowing those Remnants to be collected from further",辅助产生残片的技能，使残片能够从更远处收集
+"Supports Skills which create Remnants, allowing those Remnants to be collected from further away",辅助产生残片的技能，使残片能够从更远处收集
+"Supports Projectile Skills and any other Skills that Chain, causing them to Chain additional times.",辅助投射物技能和任意能连锁的技能，使其能够额外连锁多次。
+Supported Skills deal 50% less Hit damage after Chaining,被辅助技能连锁后造成的击中伤害总降 50%
+"Supports any Skill which creates Projectiles, giving those Projectiles a chance to Chain when impacting terrain.",辅助产生投射物的技能，使投射物击中地形时有几率连锁。
+"Supports any Skill which creates Projectiles, giving those Projectiles a chance to Chain when",辅助产生投射物的技能，使投射物击中地形时有几率连锁
+"Supports Projectile Skills and any other Skills that Chain, causing them to Chain more times.",辅助投射物技能和任意能连锁的技能，使其能够额外连锁多次。
+Category: Rapid Attacks,类别: 快速攻击
+"Supports Attacks, causing them to Attack faster.",辅助攻击，使攻击速度更快。
+"Attack, Persistent, Trigger, AoE, Staged","攻击, 永久性, 触发, 效果区域, 层数"
+12 Levels from Gem,来自宝石 12 级
+15 Levels from Gem,来自宝石 15 级
+"While active, periodically grants stages of a buff that gives you more Evasion per stage. Being Hit by an Enemy while you have this buff consumes all stages to Trigger Gale Force, damaging and Knocking Back enemies around you.",激活时，每隔一段时间获得增益层数，每层使你的闪避获得总增。拥有该增益状态时被敌人击中会消耗全部层数，触发飓风之力，对周围的敌人造成伤害并将其击退。
+10% more Evasion Rating per stage,每层使闪避值总增 10%
+Lose all stages when Hit by an Enemy to Trigger Gale Force,被敌人击中时，消耗所有层数以触发飓风之力
+100% more area of effect per stage lost,每失去一层，效果范围总增 100%
+50% more damage per stage lost,每失去一层，伤害总增 50%
+25% more Knockback distance per stage lost,每失去一层，击退距离总增 25%
+Tier: 1,等阶: 1
+Tier: 11,等阶: 11
+"Cloak yourself in shadow, dash in the target direction and enter Stealth, creating a Shade at your previous location. Targets near the Shade take minor damage and are Blinded, and Unique monsters are Blinded in a much larger radius. This Skill can be used while using other Skills to interrupt them.",以暗影笼罩自身，向目标方向冲刺并进入潜行，在原位置创造一个幽影。幽影附近的目标会受到少量伤害并被致盲；传奇怪物在更大的范围内也会被致盲。该技能可以在使用其他技能时发动，并中断正在使用的技能。
+Hits and Blinds targets within 2.5 metre radius,击中并致盲 2.5 米范围内的目标
+Blinds Unique monsters within 8 metre radius,致盲 8 米范围内的传奇怪物
+Killing an enemy resets this Skill's Cooldown if it has no,若该技能没有可用次数，击败敌人会重置其冷却时间
+Killing an enemy resets this Skill's Cooldown if it has no uses available and you are not in Stealth,若该技能没有可用次数且你未处于潜行状态，击败敌人会重置其冷却时间
+Category: Conceal,类别: 隐匿
+"Supports Skills which can put you into Stealth, causing them to grant you Darkness when they do.",辅助能使你进入潜行状态的技能，使其在让你进入潜行时赋予你黑暗。
+Conceal 1/0,隐匿 1/0
+"While active, causes you to periodically gain Ghost Shrouds. If you are Hit while you have a Ghost Shroud, it is immediately consumed to recover Energy Shield based on your Evasion.",激活时，你会周期性获得鬼影缠身。如果你在具有鬼影缠身时被击中，则会立即将其消耗，并根据你的闪避回复能量护盾。
+Regenerate Energy Shield equal to 2% of your Evasion Rating per second if you have lost a,如果你近期损失了一个鬼影缠身，每秒回复等同于闪避值 2% 的能量护盾
+Regenerate Energy Shield equal to 2% of your Evasion Rating per second if you have lost a Ghost Shroud Recently,如果你近期损失了一个鬼影缠身，每秒回复等同于闪避值 2% 的能量护盾
+"Channel to periodically Extract Impales from targets in a large radius around you, creating blades that are pulled into orbit around you. These blades disintegrate after Hitting enemies a fixed number of times, but continue orbiting if you stop Channelling. Your weapon also orbits you as a blade while Channelling, but returns to your hand when you stop.",持续吟唱，周期性地提取周围大范围内目标身上的穿刺，形成飞刃并将其牵引至你身边环绕。飞刃在击中敌人固定次数后消散，停止持续吟唱后仍会继续环绕。持续吟唱时，你的武器也会作为一柄飞刃环绕你旋转，停止后则会回到你手中。
+Hits one Impaled target per Attack time to create a blade,每次攻击时击中一个被穿刺的目标以生成一把剑刃
+Other modifiers to Attack speed also affect this Skill's cost,攻击速度词缀也会影响该技能的消耗
+Extraction radius is 6 metres,提取范围为 6 米
+Modifiers to number of Impales Extracted also apply to number of Impales removed from Corpses,修正提取穿刺数量的词缀也作用于从灵柩上移除穿刺数量
+Blades,刀刃
+Blade orbit radius is 1.5 metres,剑刃环绕范围为 1.5 米
+Blades disintegrate 65% slower against,剑刃的瓦解速度对普通和魔法怪物降低 65%
+Blades disintegrate 65% slower against Normal and Magic monsters,剑刃的瓦解速度对普通和魔法怪物降低 65%
+Blades vanish if you create no blades for 30 seconds,若你在 30 秒内未创造刀刃，则刀刃会消失
+Enhanced Blades,强化刀刃
+Blades Extracted from Poisoned targets Poison on,从中毒目标身上提取的剑刃在击中时施加中毒
+"Blades Extracted from Poisoned targets Poison on Hit, with 500% more Magnitude",从中毒目标身上提取的剑刃在击中时施加中毒，中毒强度总增 500%
+Electrified blades Gain 50% of damage as,电化剑刃获得等同于 50% 伤害的额外闪电伤害
+"Electrified blades Gain 50% of damage as Lightning damage, and their Lightning",电化剑刃获得等同于 50% 伤害的额外闪电伤害，且其闪电
+"Electrified blades Gain 50% of damage as Lightning damage, and their Lightning damage Contributes to Electrocution Buildup",电化剑刃获得等同于 50% 伤害的额外闪电伤害，且其闪电伤害作用于触电积蓄值
+Blades deal 100% more damage for each additional,剑刃每额外提取一层穿刺，伤害总增 100%
+Blades deal 100% more damage for each additional Impale Extracted to create them,剑刃每额外提取一层穿刺以创造它们，伤害总增 100%
+"Supports Attacks that Hit, causing them to remove an additional Impale on Hit.",辅助能击中的攻击，使其在击中时额外移除 1 层穿刺。
+Excision 1/0,剜除 1/0
+"Strike quickly with your Daggers, alternating between them.  When Ambushing, dash to your target to Strike.",用你的匕首快速交替施展打击。伏击时，冲向你的目标以进行打击。
+"Strike quickly with your Daggers, alternating between them. When Ambushing, dash to your target to Strike.",用你的匕首快速交替施展打击。伏击时，冲向你的目标以进行打击。
+"When Ambushing, both weapons Hit separately with 30%",伏击时使用两把武器分别击中，伤害总降 30%
+"When Ambushing, both weapons Hit separately with 30% less damage",伏击时使用两把武器分别击中，伤害总降 30%
+"Strike with your Sword. Fires a shockwave if used in Ready Stance, a blood wave from Blood Stance, or a sand disk from Sand Stance.",用你的剑施展打击。若在就绪姿态下使用，则发射一道震波；从血之姿态发射一道鲜血浪涌；从沙之姿态发射一个沙盘。
+Blood Wave,鲜血浪涌
+Inflicts Bleeding,造成流血
+Sand Disk,沙盘
+Disk radius is 1.4 metres,圆盘范围为 1.4 米
+Disk duration is 1.4 seconds,圆盘持续时间为 1.4 秒
+Ready Stance,就绪姿态
+Blood Stance,血之姿态
+Sand Stance,沙之姿态
+Ambushing,伏击
+Spectral blades Gain 50% of damage as Chaos damage,灵体剑刃获得等同于 50% 伤害的额外混沌伤害
