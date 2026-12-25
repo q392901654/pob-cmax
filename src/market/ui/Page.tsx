@@ -1,6 +1,7 @@
 // A page of the market, headed as the build editor is (its Header): a 48pt bar on the card colour with back, the title
 // in the display face in gold, its line beside it and the actions at the end; then its content, padded as the build
 // editor's pages are.
+<<<<<<< Updated upstream
 import { type JSX, Scroll, signal, Text, View } from "nsh";
 import { NavPage, ResizablePanel, ResizablePanelGroup } from "nsh/base";
 import { t } from "../data/i18n";
@@ -8,6 +9,13 @@ import { Button, Icon, TooltipBubble } from "../../ui";
 
 /** The aside's width, as the user dragged it (for as long as POBT runs). */
 const asideWidth = signal(560);
+=======
+import { type JSX, Scroll, Text, View } from "nsh";
+import { NavPage } from "nsh/base";
+import { marketSource } from "../data/engine";
+import { sourceKey, t, tx } from "../data/i18n";
+import { Button } from "../../ui";
+>>>>>>> Stashed changes
 
 export function Page(props: {
   title: string;
@@ -80,9 +88,14 @@ export function Page(props: {
 export function Disclaimer() {
   const text = () => `${t("common.disclaimer")} ${t("common.notAffiliated")}`;
   return (
+<<<<<<< Updated upstream
     <View testID="disclaimer" class="shrink-0 flex-row items-center gap-1" tooltip={<TooltipBubble text={text()} />} accessibilityLabel={text()}>
       <Icon name="info" size="sm" tone="muted" />
       <Text class="text-xs text-muted-foreground">{t("common.disclaimerShort")}</Text>
+=======
+    <View class="border-t border-border bg-card px-4 py-1.5">
+      <Text class="text-xs text-muted-foreground">{`${tx(sourceKey("common.disclaimer", marketSource().tencent))} ${t("common.notAffiliated")}`}</Text>
+>>>>>>> Stashed changes
     </View>
   );
 }

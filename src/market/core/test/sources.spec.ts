@@ -1,5 +1,15 @@
 import { expect, test } from "bun:test";
-import { borrow, poe2Divine, poe2Prices, tencentPrices } from "../sources";
+import {
+  borrow,
+  dbPriceUrl,
+  mergeTencentCatalog,
+  parseCurrencies,
+  poe2Divine,
+  poe2Prices,
+  ratesFromPrices,
+  tencentPriceHistory,
+  tencentPrices,
+} from "../sources";
 import type { Price } from "../types";
 import { worth } from "../value";
 
@@ -85,6 +95,7 @@ test("what Tencent's market lacks is borrowed from the official realm's, by the 
   ]);
 });
 
+<<<<<<< Updated upstream
 test("Path of Exile 2's pictures: poe.ninja's own copies on the exchange, the game's CDN on the uniques' pages", () => {
   const exchange = [
     {
@@ -108,4 +119,49 @@ test("Tencent's own prices take the official realm's pictures of the same items"
   const own = [p("Divine Orb"), p("Hinekoras Lock"), p("Mirror of Kalandra", "own.png"), p("测试")];
   const other = [p("Divine Orb", "divine.png"), p("Hinekora's Lock", "lock.png"), p("Mirror of Kalandra", "mirror.png")];
   expect(borrow(own, 1, other, 1).slice(0, 4).map((x) => x.icon)).toEqual(["divine.png", "lock.png", "own.png", undefined]);
+=======
+test("poecurrency.top /api/db/currencies: types in API order, prices merged onto the catalog", () => {
+  const catalog = parseCurrencies([
+    { item_name: "符文甲", engname: "Rune", category_label: "符文", item_icon: "https://x/rune.png" },
+    { item_name: "神圣石", engname: "Divine Orb", category_label: "通货仓库" },
+    { item_name: "", category_label: "通货仓库" },
+    { item_name: "多余", category_label: "" },
+  ]);
+  expect(catalog.categories).toEqual(["符文", "通货仓库"]);
+  expect(catalog.items.map((i) => i.item_name)).toEqual(["符文甲", "神圣石"]);
+  const priced: Price[] = [
+    { id: "通货仓库:神圣石", category: "通货仓库", name: "Divine Orb", local: "神圣石", baseType: "Divine Orb", kind: "currency", chaos: 400, listings: 10 },
+    { id: "old:Rune", category: "Currency", name: "Rune", local: "符文甲", baseType: "Rune", kind: "currency", chaos: 2, listings: 5 },
+    { id: "通货仓库:仅有价", category: "通货仓库", name: "Only Price", local: "仅有价", baseType: "Only Price", kind: "currency", chaos: 1, listings: 1 },
+  ];
+  const merged = mergeTencentCatalog(priced, catalog);
+  expect(merged.map((p) => [p.id, p.category, p.local, p.chaos, p.icon])).toEqual([
+    ["符文:符文甲", "符文", "符文甲", 2, "https://x/rune.png"],
+    ["通货仓库:神圣石", "通货仓库", "神圣石", 400, undefined],
+    ["通货仓库:仅有价", "通货仓库", "仅有价", 1, undefined],
+  ]);
+});
+
+test("poecurrency.top /api/db/price: hourly mid prices in the base unit", () => {
+  expect(dbPriceUrl("poe2", "神圣石", "通货仓库")).toContain("item_name=%E7%A5%9E%E5%9C%A3%E7%9F%B3");
+  expect(dbPriceUrl("poe2", "神圣石", "通货仓库")).toContain("version=2");
+  const rates = ratesFromPrices("poe2", [
+    { name: "Exalted Orb", chaos: 1 },
+    { name: "Divine Orb", chaos: 400 },
+  ]);
+  expect(rates).toEqual({ e: 1, d: 400 });
+  const ticks = tencentPriceHistory(
+    [
+      { datetime: "2026-12-21 10:00:00", currency_unit: "e", buy1: 420, sell1: 418, buy1_vol: 10, sell1_vol: 20 },
+      { datetime: "2026-12-21 11:00:00", currency_unit: "d", buy1: 2, sell1: 2, buy1_vol: 1, sell1_vol: 1 },
+      { datetime: "2026-12-21 12:00:00", currency_unit: "e", buy1: 0, sell1: 0 },
+    ],
+    rates,
+    "e",
+  );
+  expect(ticks.map((t) => [t.at, t.chaos, t.depth])).toEqual([
+    ["2026-12-21T02:00:00.000Z", 419, 30],
+    ["2026-12-21T03:00:00.000Z", 800, 2],
+  ]);
+>>>>>>> Stashed changes
 });

@@ -178,7 +178,13 @@ function Detail(props: { detail: ItemDetail; compare: string; onCompare: (league
           </If>
         </View>
         <If when={points().length > 1} else={<Text class="py-8 text-center text-sm text-muted-foreground">{t("item.firstDay")}</Text>}>
-          <PriceChart points={points()} divine={props.detail.divine} zones={props.detail.zones} compareLabel={props.detail.season?.league} />
+          <PriceChart
+            points={points()}
+            divine={props.detail.divine}
+            zones={props.detail.zones}
+            compareLabel={props.detail.season?.league}
+            hours={props.detail.source === "poecurrency"}
+          />
         </If>
         <Text class="text-xs text-muted-foreground">{zoneText()}</Text>
         <If when={fromSpark()}>
@@ -186,6 +192,9 @@ function Detail(props: { detail: ItemDetail; compare: string; onCompare: (league
         </If>
         <If when={!fromSpark() && props.detail.source === "ninja"}>
           <Text class="text-xs text-muted-foreground">{t("item.fromNinja")}</Text>
+        </If>
+        <If when={!fromSpark() && props.detail.source === "poecurrency"}>
+          <Text class="text-xs text-muted-foreground">{t("item.fromPoecurrency")}</Text>
         </If>
         <If when={props.detail.season}>
           <Text class="text-xs text-muted-foreground">{t("item.seasonAligned")}</Text>
@@ -263,8 +272,13 @@ export function Item(props: { id: string; name: string }) {
   const shown = () => detail();
   return (
     <Page
+<<<<<<< Updated upstream
       title={itemName(props.name)}
       subtitle={shown() ? subtitleOf(shown()!) : undefined}
+=======
+      title={itemName(props.name, shown()?.row.local)}
+      subtitle={shown() ? `${categoryLabel(shown()!.row.category)}${shown()!.row.itemLevel ? ` · ${t("common.level", { level: shown()!.row.itemLevel ?? 0 })}` : ""}${shown()!.row.influence ? ` · ${influenceLabel(shown()!.row.influence!)}` : ""}` : undefined}
+>>>>>>> Stashed changes
       onBack={() => stack.pop()}
       actions={
         <If when={shown()}>

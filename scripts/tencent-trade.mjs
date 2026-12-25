@@ -7,6 +7,8 @@
 //   official site's, but a few of its newer ones Tencent has not; a search with one of those finds nothing.
 // - trs/zh-rCN/tencent/statuses.csv and tencent-poe2/statuses.csv: the listing statuses Tencent's sites search by
 //   (only "securable", instant buyout); a search by one they do not list ("online", "any") finds nothing.
+// - trs/zh-rCN/tencent/filters.csv and tencent-poe2/filters.csv: every filter group and key Tencent's sites list
+//   (`group_id,filter_id,label,option_ids`), so a search can drop keys or options they do not have.
 //
 // Tencent's item list (/api/trade/data/items) has only Chinese. The official site's English is Awakened PoE Trade's
 // (its items, with each unique's base and each transfigured gem's discriminator); a name's Chinese is the one of the
@@ -59,16 +61,24 @@ for (const [api, dir] of [["trade", "tencent"], ["trade2", "tencent-poe2"]]) {
   console.log(`${dir}/stat-ids.csv: ${ids.length} stats`);
 }
 
-// ---- the statuses: a search whose status a site does not list finds nothing (Tencent's list only "securable",
-// instant buyout, which offline sellers' merchant listings answer too)
+// ---- the filters and statuses: a search whose status a site does not list finds nothing (Tencent's list only
+// "securable", instant buyout, which offline sellers' merchant listings answer too); a group or key they do not list
+// fails or is ignored, so filters.csv names every one.
 
 for (const [api, dir] of [["trade", "tencent"], ["trade2", "tencent-poe2"]]) {
   const groups = await tencent(`${api}/data/filters`);
+  const rows = [];
+  for (const g of groups) {
+    for (const f of g.filters ?? []) {
+      const opts = (f.option?.options ?? []).map((o) => o.id).filter((id) => id !== undefined && id !== null && id !== "");
+      rows.push([g.id, f.id, f.text ?? "", opts.join("|")].map(q).join(","));
+    }
+  }
+  writeFileSync(new URL(`${dir}/filters.csv`, TRS), rows.join("\n") + "\n");
+  console.log(`${dir}/filters.csv: ${rows.length} filters`);
   const status = groups.flatMap((g) => g.filters ?? []).find((f) => f.id === "status");
   const ids = (status?.option?.options ?? []).map((o) => o.id).filter(Boolean);
-  writeFileSync(new URL(`${dir}/statuses.csv`, TRS), ids.join("
-") + "
-");
+  writeFileSync(new URL(`${dir}/statuses.csv`, TRS), ids.join("\n") + "\n");
   console.log(`${dir}/statuses.csv: ${ids.join(", ")}`);
 }
 

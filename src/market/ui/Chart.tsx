@@ -37,6 +37,8 @@ export function PriceChart(props: {
   divine: number;
   zones?: { cheap: number; dear: number };
   compareLabel?: string;
+  /** Points are hours (poecurrency.top's last day), not calendar days. */
+  hours?: boolean;
 }) {
   const hovered = signal<number | null>(null);
   const motion = reduceMotion() ? null : { appear: { duration: 500 }, update: { duration: 240 } };
@@ -88,15 +90,23 @@ export function PriceChart(props: {
       <Text class="text-xs text-muted-foreground">{t("item.sinceFirst", { n: props.points.length })}</Text>
       <Plot
         data={props.points}
+        xScale={{ type: "band", paddingInner: 0.3, paddingOuter: 0.15 }}
         y={(p: PricePoint) => p.chaos / unit()}
         yScale={{ type: "linear", domain: [0, max()] }}
         motion={motion}
         appearGeneration={1}
         onHoverChange={({ index }) => hovered.set(index)}
+<<<<<<< Updated upstream
         accessibilityLabel={t("item.chartLabel", { n: props.points.length })}
         crossLineClass="w-px h-full bg-foreground/25"
         dotClass="size-3 rounded-full border-2 border-card bg-chart-1"
         class="mt-2 ml-14 h-60"
+=======
+        accessibilityLabel={t(props.hours ? "item.chartLabelHours" : "item.chartLabel", { n: props.points.length })}
+        crossLineClass="w-px h-full bg-border"
+        dotClass="size-2.5 rounded-full border-2 border-background bg-chart-1"
+        class="mb-6 ml-14 h-64"
+>>>>>>> Stashed changes
       >
         <Grid ticks={4} class="stroke-border/50" />
         <If when={props.zones}>

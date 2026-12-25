@@ -4,7 +4,7 @@ import { categoryLabel, influenceLabel, itemName, t } from "../data/i18n";
 import { createMotion, type JSX, reduceMotion, resource, signal, Text, token, View, windowSize } from "nsh";
 import { Plot, Treemap } from "nsh/base/plot";
 import { errorDetail, errorText } from "../data/ninja";
-import { engine, marketSource } from "../data/engine";
+import { engine } from "../data/engine";
 import { fetchRows, fetchSummary, kindLabel, KINDS, retry, search } from "../data/market";
 import type { Brief, HeatCell, Kind, Period, Row as MarketRow, Summary } from "../data/types";
 import { baseUnit, ago, hours, percent, price } from "../ui/format";
@@ -14,7 +14,7 @@ import { ItemRow } from "../ui/ItemRow";
 import { Page } from "../ui/Page";
 import { ItemPanel } from "./Item";
 import { Change } from "../ui/Stat";
-import { Button, Card, Empty, ErrorState, Icon, Input, Row, Skeleton, SkeletonList, Segmented, TooltipBubble } from "../../ui";
+import { Button, Card, Empty, ErrorState, Input, Row, Select, Skeleton, SkeletonList, Segmented } from "../../ui";
 
 type View_ = "ranking" | "heatmap" | "movers" | "anomalies";
 
@@ -51,11 +51,15 @@ function PriceRow(props: { row: MarketRow; divine: number; rank: number }) {
       .filter(Boolean)
       .join(" · ");
   return (
+<<<<<<< Updated upstream
     <Row onPress={() => choose(props.row.id, props.row.name)} selected={isChosen(props.row.id)} label={itemName(props.row.name)} testID={`row-${props.rank}`}>
+=======
+    <Row onPress={() => openItem(props.row.id, props.row.name)} label={itemName(props.row.name, props.row.local)} testID={`row-${props.rank}`}>
+>>>>>>> Stashed changes
       <Text class="w-8 text-right text-sm tabular-nums text-muted-foreground">{String(props.rank + 1)}</Text>
       <ItemArt icon={props.row.icon} name={props.row.name} size={32} />
       <View class="flex-1 gap-0.5">
-        <Text class="text-sm text-foreground line-clamp-1">{itemName(props.row.name)}</Text>
+        <Text class="text-sm text-foreground line-clamp-1">{itemName(props.row.name, props.row.local)}</Text>
         <Text class="text-xs text-muted-foreground line-clamp-1">{detail()}</Text>
       </View>
       <Sparkline values={props.row.spark} />
@@ -71,37 +75,47 @@ function PriceRow(props: { row: MarketRow; divine: number; rank: number }) {
 
 /** Every price, the dearest first: of one kind or of all, and those a search finds (by either name). A price from
  * too few listings to be one (`thin`) is left out of the ranking, so a seller asking a fortune does not top it; a
- * search finds it all the same. */
+ * search finds it all the same. Tencent's list filters by `/api/db/currencies` types when the summary has them. */
 function Prices(props: { summary: Summary }) {
   const kind = signal<"all" | Kind>("all");
+  const category = signal("all");
   const query = signal("");
+  const cats = () => props.summary.categories ?? [];
   const rows = resource(
-    () => [kind(), engine.version()] as const,
-    async ([k]) => (await Promise.all((k === "all" ? RANKED_KINDS : [k]).map((x) => fetchRows(x)))).flatMap((f) => f.rows),
+    () => [kind(), engine.version(), cats().join("\0")] as const,
+    async ([k]) => {
+      const kinds: Kind[] = cats().length ? ["currency", "card"] : k === "all" ? RANKED_KINDS : [k];
+      return (await Promise.all(kinds.map((x) => fetchRows(x)))).flatMap((f) => f.rows);
+    },
   );
   const shown = () => {
     const all = rows() ?? [];
-    const found = query().trim() ? search(all, query(), Infinity) : all.filter((r) => !r.tags.includes("thin"));
+    let found = query().trim() ? search(all, query(), Infinity) : all.filter((r) => !r.tags.includes("thin"));
+    const cat = category();
+    if (cat !== "all") found = found.filter((r) => r.category === cat);
     return [...found].sort((a, b) => b.chaos - a.chaos).slice(0, RANKED);
   };
   return (
     <View class="gap-4">
       <View class="flex-row items-center gap-3">
-        <Segmented
-          label={t("search.label")}
-          value={kind()}
-          onChange={(k) => kind.set(k)}
-          items={[{ value: "all" as const, label: t("kind.all") }, ...KINDS.map((k) => ({ value: k, label: kindLabel(k) }))]}
-        />
+        <If when={cats().length} else={
+          <Segmented
+            label={t("search.label")}
+            value={kind()}
+            onChange={(k) => kind.set(k)}
+            items={[{ value: "all" as const, label: t("kind.all") }, ...KINDS.map((k) => ({ value: k, label: kindLabel(k) }))]}
+          />
+        }>
+          <Select
+            label={t("search.category")}
+            value={category()}
+            onChange={(v) => category.set(v)}
+            class="w-44"
+            options={[{ value: "all", title: t("kind.all") }, ...cats().map((c) => ({ value: c, title: categoryLabel(c) }))]}
+          />
+        </If>
         <Input value={query()} onChange={(v) => query.set(v)} placeholder={t("search.placeholder")} icon="search" class="w-72" accessibilityLabel={t("search.label")} testID="search" />
         <View class="flex-1" />
-        {/* Tencent's market: what it borrowed from the official realm's is a reference, not Tencent's price */}
-        <If when={marketSource().tencent}>
-          <View class="flex-row items-center gap-1.5" testID="borrowed-alert" tooltip={<TooltipBubble text={t("market.borrowedHint")} />}>
-            <Icon name="triangle-alert" tone="warning" size="sm" />
-            <Text class="text-xs text-warning">{t("market.borrowedShort")}</Text>
-          </View>
-        </If>
       </View>
       <If when={!rows.error()} else={<ErrorState message={errorText(rows.error())} detail={errorDetail(rows.error())} onRetry={() => retry(rows)} />}>
         <If when={rows()} else={<SkeletonList rows={8} rowClass="h-10" />}>
@@ -132,7 +146,7 @@ function Heatmap(props: { summary: Summary }) {
     const kinds = [...new Set(props.summary.heatmap.map((c) => c.kind))];
     return [
       ...kinds.map((k) => ({ id: k, name: kindLabel(k) })),
-      ...props.summary.heatmap.map((c: HeatCell) => ({ id: c.id, parent: c.kind, name: itemName(c.name), value: c.value, change: c.change ?? 0 })),
+      ...props.summary.heatmap.map((c: HeatCell) => ({ id: c.id, parent: c.kind, name: itemName(c.name, c.local), value: c.value, change: c.change ?? 0 })),
     ];
   };
   const shown = () => {

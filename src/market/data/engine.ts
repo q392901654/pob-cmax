@@ -13,8 +13,8 @@
 //
 // The markets (source.ts): that of the game and realm chosen, each kept in its own folders. The update above is Path
 // of Exile 1's on poe.ninja. Path of Exile 2's on poe.ninja is its league and its pages (`fetchOther`); Tencent's,
-// poecurrency.top's prices (its season and its summary), with what they lack taken from the official realm's
-// poe.ninja (`borrow`). Neither has days of trades: no opportunities.
+// only poecurrency.top (`/api/season_list`, `/api/summary`, `/api/db/currencies` for types/list, `/api/db/price` for
+// an item's last day). Neither Path of Exile 2 nor Tencent has days of trades: no opportunities.
 import { effect, lifecycle, signal, Storage } from "nsh";
 import { later } from "../../ui/later";
 import {
@@ -33,7 +33,23 @@ import {
   zones,
 } from "../core/market";
 import { fetchTrades, parsePage, type Source, sources, toSnapshot } from "../core/ninja";
-import { borrow, type CurrencySummary, POE2_EXCHANGE, POE2_UNIQUES, type Poe2Exchange, type Poe2Stash, poe2Divine, poe2Prices, tencentPrices } from "../core/sources";
+import {
+  type CurrencySummary,
+  type DbPriceRow,
+  currenciesUrl,
+  dbPriceUrl,
+  mergeTencentCatalog,
+  parseCurrencies,
+  POE2_EXCHANGE,
+  POE2_UNIQUES,
+  type Poe2Exchange,
+  type Poe2Stash,
+  poe2Divine,
+  poe2Prices,
+  ratesFromPrices,
+  tencentPriceHistory,
+  tencentPrices,
+} from "../core/sources";
 import type { Kind, Price, Snapshot, TradeDay, Trades } from "../core/types";
 import { KINDS, type RowsFile, type Summary, rowsFor, summarize } from "../core/views";
 import { historyBefore, leagues, pointsOf, recordDay, setHistoryRoot } from "./history";
@@ -217,15 +233,12 @@ export function ensureFresh(): Promise<void> {
 }
 
 /**
- * The Refresh button. Within the hour it fetches nothing ("fresh": the market is as new as poe.ninja's hourly pages
- * would make it); after a failure it tries again at once, since the hour's market never came.
+ * The Refresh button: always fetches again (bypasses the hour and the page cache), so a click is not told "already
+ * up to date". Background updates (`ensureFresh`) still wait the hour.
  */
 export async function updateNow(): Promise<"updated" | "fresh" | "failed"> {
   await started;
-  if (!running) {
-    if (!failures && !mayUpdate()) return "fresh";
-    update();
-  }
+  if (!running) update(true);
   await running;
   return failure() ? "failed" : "updated";
 }
@@ -239,8 +252,8 @@ export async function ready(): Promise<Meta> {
   return m;
 }
 
-function update(): Promise<void> {
-  running = run().finally(() => {
+function update(force = false): Promise<void> {
+  running = run(force).finally(() => {
     running = null;
     updating.set(false);
     progress.set(null);
@@ -248,7 +261,7 @@ function update(): Promise<void> {
   return running;
 }
 
-async function run(): Promise<void> {
+async function run(force: boolean): Promise<void> {
   updating.set(true);
   failure.set(null);
   offline.set(false);
@@ -256,12 +269,12 @@ async function run(): Promise<void> {
   lastFetch.set(now);
   await Storage.setItem(lastFetchKey(), String(now)).catch(() => {});
   try {
-    await fetchAndCompute(false);
+    await fetchAndCompute(false, force);
     failures = 0;
     lastError = null;
   } catch (e) {
     // Offline with no market made yet: make it from the pages kept, if they are all here.
-    if (isOffline(e) && !meta()) await fetchAndCompute(true).catch(() => {});
+    if (isOffline(e) && !meta()) await fetchAndCompute(true, false).catch(() => {});
     failures++;
     lastFailure = Date.now();
     lastError = e as Error;
@@ -293,17 +306,18 @@ async function pricesOf(source: Source, page: Page): Promise<ReturnType<typeof p
 }
 
 /**
- * One update: every page from the cache or poe.ninja (`offline`: from the cache only), then, unless none changed since
- * the market kept was made, the market computed again and kept.
+ * One update: every page from the cache or the source (`offline`: from the cache only; `force`: ask again even when
+ * the kept page is young), then, unless none changed since the market kept was made, the market computed again and kept.
  */
-async function fetchAndCompute(offlineOnly: boolean): Promise<void> {
-  if (src.key !== "poe1") return fetchOther(offlineOnly);
+async function fetchAndCompute(offlineOnly: boolean, force = false): Promise<void> {
+  if (src.key !== "poe1") return fetchOther(offlineOnly, force);
   const started = Date.now();
   let asked = 0;
+  const freshMs = force ? 0 : FRESH_MINUTES * 60_000;
   // The details pages are counted as the most `wantTrades` picks, and the total made exact once known.
   progress.set({ phase: "fetching", done: 0, total: 1 + sources("").length + 25 });
   const get = async (url: string) => {
-    const page = await getPage(url, { freshMs: FRESH_MINUTES * 60_000, offline: offlineOnly });
+    const page = await getPage(url, { freshMs, offline: offlineOnly });
     if (page.asked) asked++;
     progress.update((p) => p && { ...p, done: p.done + 1 });
     return page;
@@ -341,15 +355,27 @@ async function fetchAndCompute(offlineOnly: boolean): Promise<void> {
 }
 
 /** The market of a snapshot (and the days of trades of its exchange items, when there are), kept and shown. */
-async function compute(snapshot: Snapshot, trades: Map<string, Trades>, details: string[], started: number, asked: number): Promise<void> {
+async function compute(
+  snapshot: Snapshot,
+  trades: Map<string, Trades>,
+  details: string[],
+  started: number,
+  asked: number,
+  categories?: string[],
+): Promise<void> {
   const fetched = Date.now();
   progress.set({ phase: "computing", done: 0, total: 1 });
   await tick();
   const history = await historyBefore(snapshot.league, snapshot.at.slice(0, 10));
   const previous = await swapHour(snapshot);
   const view = await buildView(snapshot, history, previous, trades);
+<<<<<<< Updated upstream
   const next: Meta = { league: snapshot.league, at: snapshot.at, divine: snapshot.divine, checkedAt: snapshot.at, details, made: MADE };
   await save(view, snapshot, trades, next);
+=======
+  const next: Meta = { league: snapshot.league, at: snapshot.at, divine: snapshot.divine, checkedAt: snapshot.at, details };
+  await save(view, snapshot, trades, next, categories);
+>>>>>>> Stashed changes
   await recordDay(snapshot).catch((e) => console.error("history", (e as Error).message));
   meta.set(next);
   version.update((v) => v + 1);
@@ -365,47 +391,52 @@ type Getter = (url: string) => Promise<Page>;
 
 /**
  * The prices of a market other than Path of Exile 1's on poe.ninja with its trades, through `get`: Path of Exile 1's
- * on poe.ninja without its bases, Path of Exile 2's, or Tencent's of either game on poecurrency.top with what they lack
- * from the official realm's poe.ninja. `at`: when Tencent's were read; for poe.ninja's, none (now).
+ * on poe.ninja without its bases, Path of Exile 2's on poe.ninja, or Tencent's of either game from poecurrency.top
+ * alone. `at`: when Tencent's were read; for poe.ninja's, none (now). `categories`: Tencent type labels from
+ * `/api/db/currencies`, when that page was read.
  */
-async function collect(source: MarketSource, get: Getter): Promise<{ league: string; prices: Price[]; at?: string }> {
+async function collect(
+  source: MarketSource,
+  get: Getter,
+): Promise<{ league: string; prices: Price[]; at?: string; categories?: string[] }> {
   const poe2 = source.game === "poe2";
+  if (source.tencent) {
+    const seasons = (await (await get(`${POECURRENCY}/season_list`)).json()) as Record<string, string[]>;
+    const league = (seasons[source.game]?.[0] ?? "").replace(/_/g, " ") || "—";
+    const own = tencentPrices(source.game, (await (await get(`${POECURRENCY}/summary?version=${poe2 ? 2 : 1}`)).json()) as CurrencySummary);
+    const catalog = parseCurrencies(await (await get(currenciesUrl(source.game))).json());
+    return {
+      league,
+      prices: catalog.items.length ? mergeTencentCatalog(own.prices, catalog) : own.prices,
+      at: own.at,
+      categories: catalog.categories.length ? catalog.categories : undefined,
+    };
+  }
   // A page poe.ninja has not (a kind of item gone from the league) is left out.
   const maybe = (url: string) =>
     get(url).catch((e) => {
       if (e instanceof NinjaError && e.status === 404) return null;
       throw e;
     });
-  // The official realm's poe.ninja of this game: its league, prices and divine.
-  const ninja = async (): Promise<{ league: string; prices: Price[]; divine: number }> => {
-    if (!poe2) {
-      const league = leagueOf(await (await get(INDEX)).json());
-      const prices: Price[] = [];
-      for (const s of sources(league).filter((x) => x.kind !== "base")) prices.push(...(await pricesOf(s, await get(s.url))));
-      return { league, prices, divine: prices.find((p) => p.name === "Divine Orb")?.chaos ?? 0 };
-    }
-    const league = leagueOf(await (await get(POE2_INDEX)).json());
-    const q = (type: string) => `league=${encodeURIComponent(league)}&type=${type}`;
-    const exchange: { type: string; page: Poe2Exchange }[] = [];
-    for (const type of POE2_EXCHANGE) {
-      const page = await maybe(`https://poe.ninja/poe2/api/economy/exchange/current/overview?${q(type)}`);
-      if (page) exchange.push({ type, page: (await page.json()) as Poe2Exchange });
-    }
-    const stash: { type: string; page: Poe2Stash }[] = [];
-    for (const type of POE2_UNIQUES) {
-      const page = await maybe(`https://poe.ninja/poe2/api/economy/stash/current/item/overview?${q(type)}`);
-      if (page) stash.push({ type, page: (await page.json()) as Poe2Stash });
-    }
-    return { league, prices: poe2Prices(exchange, stash), divine: poe2Divine(exchange.map((e) => e.page)) };
-  };
-  if (!source.tencent) return ninja();
-  const seasons = (await (await get(`${POECURRENCY}/season_list`)).json()) as Record<string, string[]>;
-  const league = (seasons[source.game]?.[0] ?? "").replace(/_/g, " ") || "—";
-  const own = tencentPrices(source.game, (await (await get(`${POECURRENCY}/summary?version=${poe2 ? 2 : 1}`)).json()) as CurrencySummary);
-  const ownDivine = own.prices.find((p) => p.name === "Divine Orb")?.chaos ?? 0;
-  // What Tencent's market lacks (its uniques, most of all), from the official realm's: a market of prices only
-  const other = await ninja().catch((e) => (console.error("borrow", (e as Error).message), null));
-  return { league, prices: other ? borrow(own.prices, ownDivine, other.prices, other.divine) : own.prices, at: own.at };
+  if (!poe2) {
+    const league = leagueOf(await (await get(INDEX)).json());
+    const prices: Price[] = [];
+    for (const s of sources(league).filter((x) => x.kind !== "base")) prices.push(...(await pricesOf(s, await get(s.url))));
+    return { league, prices };
+  }
+  const league = leagueOf(await (await get(POE2_INDEX)).json());
+  const q = (type: string) => `league=${encodeURIComponent(league)}&type=${type}`;
+  const exchange: { type: string; page: Poe2Exchange }[] = [];
+  for (const type of POE2_EXCHANGE) {
+    const page = await maybe(`https://poe.ninja/poe2/api/economy/exchange/current/overview?${q(type)}`);
+    if (page) exchange.push({ type, page: (await page.json()) as Poe2Exchange });
+  }
+  const stash: { type: string; page: Poe2Stash }[] = [];
+  for (const type of POE2_UNIQUES) {
+    const page = await maybe(`https://poe.ninja/poe2/api/economy/stash/current/item/overview?${q(type)}`);
+    if (page) stash.push({ type, page: (await page.json()) as Poe2Stash });
+  }
+  return { league, prices: poe2Prices(exchange, stash) };
 }
 
 /** The prices of any market, whichever the market shows (the price patch's of a client): its pages from the cache
@@ -419,21 +450,25 @@ export async function marketPricesOf(source: MarketSource): Promise<{ league: st
  * An update of a market other than Path of Exile 1's on poe.ninja (`offline`: from the cache only): its prices
  * (`collect`), and nothing computed when no page changed since the market kept.
  */
-async function fetchOther(offlineOnly: boolean): Promise<void> {
+async function fetchOther(offlineOnly: boolean, force = false): Promise<void> {
   const started = Date.now();
   let asked = 0;
   const poe2 = src.game === "poe2";
-  const ninjaPages = 1 + (poe2 ? POE2_EXCHANGE.length + POE2_UNIQUES.length : sources("").filter((s) => s.kind !== "base").length);
-  progress.set({ phase: "fetching", done: 0, total: ninjaPages + (src.tencent ? 2 : 0) });
+  const freshMs = force ? 0 : FRESH_MINUTES * 60_000;
+  // Tencent's: season list + summary + currencies catalog. Official: index + overview pages.
+  const total = src.tencent
+    ? 3
+    : 1 + (poe2 ? POE2_EXCHANGE.length + POE2_UNIQUES.length : sources("").filter((s) => s.kind !== "base").length);
+  progress.set({ phase: "fetching", done: 0, total });
   const pages: Page[] = [];
   const get = async (url: string) => {
-    const page = await getPage(url, { freshMs: FRESH_MINUTES * 60_000, offline: offlineOnly });
+    const page = await getPage(url, { freshMs, offline: offlineOnly });
     if (page.asked) asked++;
     progress.update((p) => p && { ...p, done: p.done + 1 });
     pages.push(page);
     return page;
   };
-  const { league, prices, at: read } = await collect(src, get);
+  const { league, prices, at: read, categories } = await collect(src, get);
   const at = read ?? new Date(offlineOnly ? Math.min(...pages.map((p) => p.head.fetchedAt)) : Date.now()).toISOString();
   const before = meta();
   // A failed refresh may already have cached new prices. Those pages come
@@ -446,7 +481,7 @@ async function fetchOther(offlineOnly: boolean): Promise<void> {
     console.info(`update ${src.key}: nothing changed (${asked} pages asked) in ${Date.now() - started} ms`);
     return;
   }
-  await compute(toSnapshot(league, at, prices), new Map(), [], started, asked);
+  await compute(toSnapshot(league, at, prices), new Map(), [], started, asked, categories);
 }
 
 /** The challenge league: the first that is neither Standard nor Hardcore, nor a hardcore one (core/ninja.ts). */
@@ -497,10 +532,10 @@ async function swapHour(snapshot: Snapshot): Promise<Map<string, number>> {
   return new Map(fresh ? Object.entries(stored.prices) : []);
 }
 
-async function save(view: MarketView, snapshot: Snapshot, trades: Map<string, Trades>, meta: Meta) {
+async function save(view: MarketView, snapshot: Snapshot, trades: Map<string, Trades>, meta: Meta, categories?: string[]) {
   const head = { league: view.league, at: view.at, divine: view.divine };
   const next: typeof memory = {
-    summary: summarize(view),
+    summary: summarize(view, 80, categories),
     opportunities: { ...head, opportunities: view.opportunities, cycles: view.cycles },
     rows: new Map(KINDS.map((kind) => [kind, { ...head, kind, rows: rowsFor(view, kind) }])),
     trades: Object.fromEntries([...trades].map(([id, t]) => [id, t.days])),
@@ -543,9 +578,9 @@ const trades = () => kept(() => memory.trades, "trades.json", (v: Record<string,
 const KIND_OF = new Map(sources("").map((s) => [s.page, s.kind]));
 
 /**
- * One item: its row, its days (the local history once it holds three; before that, the details page's days for an
- * exchange item that has them), the cheap and dear zones, a forecast and, given `compare`, another league's days
- * kept here, aligned by the day of the league.
+ * One item: its row, its days (the local history once it holds three; before that, poe.ninja's days of trades or
+ * poecurrency.top's last 24 hours on Tencent's), the cheap and dear zones, a forecast and, given `compare`, another
+ * league's days kept here, aligned by the day of the league.
  */
 export async function itemDetail(id: string, compare?: string): Promise<ItemDetail> {
   const page = KIND_OF.get(id.split(":")[0]);
@@ -565,18 +600,32 @@ export async function itemDetail(id: string, compare?: string): Promise<ItemDeta
   let points: [string, number, number][] = [...own, [today, row.chaos, row.depth]];
   let source: ItemDetail["source"] = "local";
   if (points.length < 3) {
-    const days = (await trades())[id];
-    if (days && days.length >= 3) {
-      points = days.filter((d) => d.day !== today).map((d) => [d.day, d.chaos, d.volume] as [string, number, number]);
-      points.push([today, row.chaos, row.depth]);
-      source = "ninja";
+    if (src.tencent && row.local && row.category) {
+      try {
+        const url = dbPriceUrl(src.game, row.local, row.category);
+        const page = await getPage(url, { freshMs: FRESH_MINUTES * 60_000 });
+        const ticks = tencentPriceHistory((await page.json()) as DbPriceRow[], ratesFromPrices(src.game, file.rows), src.unit === "ex" ? "e" : "c");
+        if (ticks.length >= 2) {
+          points = ticks.map((t) => [t.at, t.chaos, t.depth]);
+          source = "poecurrency";
+        }
+      } catch (e) {
+        console.error("db/price", (e as Error).message);
+      }
+    } else {
+      const days = (await trades())[id];
+      if (days && days.length >= 3) {
+        points = days.filter((d) => d.day !== today).map((d) => [d.day, d.chaos, d.volume] as [string, number, number]);
+        points.push([today, row.chaos, row.depth]);
+        source = "ninja";
+      }
     }
   }
   const kept = await leagues();
   const current = kept.find((l) => l.league === file.league);
   const since = current ? Date.parse(current.start) : undefined;
-  const dayOf = (day: string, start: number) => Math.round((Date.parse(day) - start) / 86_400_000);
-  const other = compare ? kept.find((l) => l.league === compare && l.league !== file.league) : undefined;
+  const dayOf = (day: string, start: number) => Math.round((Date.parse(day.slice(0, 10)) - start) / 86_400_000);
+  const other = compare && source !== "poecurrency" ? kept.find((l) => l.league === compare && l.league !== file.league) : undefined;
   const season = other
     ? { league: other.league, points: (await pointsOf(other.league, id)).map(([day, chaos]) => ({ day: dayOf(day, Date.parse(other.start)), chaos })) }
     : undefined;
@@ -586,11 +635,16 @@ export async function itemDetail(id: string, compare?: string): Promise<ItemDeta
     at: file.at,
     divine: file.divine,
     row,
-    history: points.map(([day, chaos, depth]) => ({ day, chaos, depth, leagueDay: since === undefined ? undefined : dayOf(day, since) })),
+    history: points.map(([day, chaos, depth]) => ({
+      day,
+      chaos,
+      depth,
+      leagueDay: since === undefined || source === "poecurrency" ? undefined : dayOf(day, since),
+    })),
     source,
     zones: zones(prices),
     forecast: forecast(prices.length >= 4 ? prices : (sparkPrices(row.chaos, row.spark) ?? [])) ?? null,
-    seasons: kept.filter((l) => l.league !== file.league).map((l) => l.league),
+    seasons: source === "poecurrency" ? [] : kept.filter((l) => l.league !== file.league).map((l) => l.league),
     season,
   };
 }

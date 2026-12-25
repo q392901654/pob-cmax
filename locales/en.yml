@@ -16,6 +16,7 @@ common:
   loadFailed: Could not load
   disclaimer: Prices come from poe.ninja, fetched at most once an hour while POBT is open, and change all the time; the game's live price is what counts. The opportunities here are estimates, not promises of profit.
   disclaimerShort: Prices for reference only
+  disclaimerTencent: Tencent's prices come from poecurrency.top, fetched at most once an hour while POBT is open, and change all the time; the game's live price is what counts.
   notAffiliated: This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
   level: "level %{level}"
 
@@ -204,8 +205,8 @@ phrase:
   checkRate: Check the exchange's live rate before each step; stop once the spread is gone
 
 market:
-  borrowedShort: "Prices with ~ are the official realm's, a reference"
-  borrowedHint: "Tencent's exchange has no prices of uniques and some other items: those marked ~ are the official realm's, converted by the divine. Its economy is not Tencent's: check the trade site before buying or selling."
+  borrowedShort: "Tencent's prices come from poecurrency.top"
+  borrowedHint: "Tencent's market uses only poecurrency.top exchange data (currencies, fragments, lineage gems…), not uniques."
   realms:
     pc: Official
     poe2: Official
@@ -248,6 +249,7 @@ market:
 search:
   placeholder: Search by name
   label: Search
+  category: Type
   item: Item
   week: 7 days
   price: Price
@@ -296,6 +298,7 @@ item:
   compareShort: Compare
   depth: "Traded/listed %{n}"
   chartLabel: "Price, %{n} days"
+  chartLabelHours: "Price, last %{n} readings"
   firstDay: Recording starts today; the curve shows from tomorrow.
   zoneHigh: "dear ≥ %{v}"
   zoneLow: "cheap ≤ %{v}"
@@ -308,6 +311,7 @@ item:
   zones: "%{where}: cheap ≤ %{cheap}, dear ≥ %{dear} (the 20% and 80% points of 30 days)."
   fromSpark: Few days are kept yet, so the curve is poe.ninja's last 7 days; volume is recorded from today.
   fromNinja: Few days are kept on this device yet, so the curve is poe.ninja's days of trades on the exchange.
+  fromPoecurrency: Few days are kept on this device yet, so the curve is poecurrency.top's last 24 hours (the limit without a token).
   seasonAligned: The comparison lines up by day of the league.
   pairBuys: "Mostly traded for %{currency} on the exchange: 1 %{currency} buys about %{rate}."
   pairSells: "Mostly traded for %{currency} on the exchange: 1 buys about %{rate} %{currency}."
@@ -347,6 +351,7 @@ ledger:
   title: Ledger
   subtitle: Your trades and what they made, kept on this device
   add: Add a trade
+  sync: Sync sales
   realized: Realized profit
   held: Held (cost)
   closed: Sold
@@ -360,11 +365,13 @@ ledger:
   sell: Sell
   sellPrice: Price sold each
   sellLabel: Price sold each
+  fillBuy: Fill buy
   confirm: Done
   noted: "Noted: %{profit}"
   bought: "Bought %{day}"
   sold: " · sold %{day}"
   holding: Holding
+  pendingBuy: Buy pending
   deleteTitle: "Delete the %{item} trade?"
   deleteHint: It cannot be undone.
   deleteLabel: Delete trade
@@ -375,6 +382,19 @@ ledger:
   qty: Quantity
   buy: Price paid each
   saved: Written in the ledger
+  syncDone: "Filled %{filled} · imported %{imported}"
+  syncDonePending: "Filled %{filled} · imported %{imported} (fill buy price to count profit)"
+  pendingBuyStat: Buy pending
+  pendingBuyCount: "%{n}"
+  pendingSoldHint: "Sold for %{sold}; fill the buy price to count realized profit"
+  syncNoneNew: No new sales
+  syncEmpty: No sales on the trade site
+  syncNoLeague: No league yet — pick one in the title bar
+  syncBadLeague: That league is not accepted — pick another in the title bar
+  syncNeedsLogin: Sign in to Tencent (POESESSID)
+  syncRateLimited: "Rate limited — try again in about %{n} min"
+  syncUnsupported: Syncing sales is not supported here
+  syncFailed: "Sync failed: %{error}"
 
 update:
   fetching: "Updating the market… %{done}/%{total}"
@@ -382,12 +402,15 @@ update:
   status: "%{league} · updated %{ago}"
   failed: The last update failed
   failedToast: "The update failed: %{error}"
-  fresh: Already up to date; poe.ninja is asked at most once an hour
+  fresh: Already up to date
+  freshTencent: Already up to date
   done: The market is updated
   refresh: Update the market
   offline: "Offline · updated %{ago}"
   offlineEmpty: "Offline: poe.ninja can't be reached (a proxy may be needed)"
+  offlineEmptyTencent: "Offline: poecurrency.top can't be reached (a proxy may be needed)"
   offlineToast: "Can't reach poe.ninja; showing the market kept on this device. A proxy may be needed: Network proxy on the launcher."
+  offlineToastTencent: "Can't reach poecurrency.top; showing the market kept on this device. A proxy may be needed: Network proxy on the launcher."
   stale: "The update failed · updated %{ago}"
 
 settings:
@@ -397,7 +420,7 @@ settings:
   languageHint: Item names follow it; in Chinese, the names on Tencent's servers
   system: System
   interval: How often alerts are checked
-  intervalHint: The market itself updates at most once an hour; alerts are checked only while POBT is open
+  intervalHint: Background market updates run at most once an hour; Refresh always works. Alerts are checked only while POBT is open
   minutes: "%{n} minutes"
   hour: 1 hour
   notifications: Notifications
@@ -408,9 +431,10 @@ settings:
   data: Market data
   noData: No market yet
   updatedAt: "%{league} · updated %{ago}"
-  limit: "POBT asks poe.ninja at most once every %{minutes} minutes, and only while it is open."
-  nextNow: The next update may run now.
-  nextAt: "The next update may run in %{minutes} min."
+  limit: "Background updates ask poe.ninja at most once every %{minutes} minutes; Update now always refreshes."
+  limitTencent: "Background updates ask poecurrency.top at most once every %{minutes} minutes; Update now always refreshes."
+  nextNow: A background update may run now; you can also refresh any time.
+  nextAt: "A background update may run in %{minutes} min; you can also refresh any time."
   updateNow: Update now
   history: Price history kept
   historyLeague: "%{league}: %{from} – %{to}"
@@ -538,7 +562,7 @@ patch:
   undoneShort: Undone by an update of the game
   afterUpdate: "Each update of the game puts its names back: patch again after one."
   refreshPrices: Fetch the prices again
-  borrowed: "What Tencent's market lacks (uniques, most of all) comes from the official realm's, converted by the divine, and starts with ~."
+  borrowed: "Tencent's prices come only from poecurrency.top (exchange currencies and the like), not uniques."
   progress: Patching
   step:
     prices: Fetching the prices
@@ -758,7 +782,7 @@ leveling:
 price:
   slow: The trade site did not answer in time
   title: Price check
-  subtitle: An item copied in the game, priced by the trade site's live listings
+  subtitle: An item copied in the game — stackable currency from the market, others from the trade site
   how: How to check
   hotkey: Hotkey
   shortcut: Keys
@@ -782,6 +806,11 @@ price:
   fulfill: Fulfill
   youHave: You have
   stack: Stack
+  fromMarket: Market
+  unitPrice: Each
+  refresh: Refresh
+  notInMarket: Not in the market
+  noMarket: "No market data yet: open the Market tab to update"
   ago:
     now: just now
     minutes: "%{n} min ago"
@@ -816,6 +845,18 @@ price:
   fractured: Fractured
   split: Split
   synthesised: Synthesised
+  sanctified: Sanctified
+  twiceCorrupted: Twice corrupted
+  desecrated: Desecrated
+  veiled: Veiled
+  crafted: Crafted
+  mutated: Mutated
+  foreseeing: Foreseeing
+  spirit: Spirit
+  block: Block
+  reloadTime: Reload time
+  gemSockets: Gem sockets
+  listingPreview: Item
   influence:
     shaper: Shaper
     elder: Elder
@@ -916,7 +957,7 @@ price:
   search: Search
   tradeHint: Open this search on the trade site
   close: Close
-  notes: "Prices are the live listings of the trade site of the game and realm chosen in the title bar (a currency's and a card's from its bulk exchange), searched the way Awakened PoE Trade does. POBT only reads what the game copies: it presses Ctrl+C as you would."
+  notes: "Stackable currency is priced from the Market tab's prices (poe.ninja / poecurrency.top). Other items use the live listings of the trade site of the game and realm chosen in the title bar (a card's from its bulk exchange), searched the way Awakened PoE Trade does. POBT only reads what the game copies: it presses Ctrl+C as you would."
   rarity:
     normal: Normal
     magic: Magic

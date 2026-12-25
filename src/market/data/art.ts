@@ -73,9 +73,14 @@ export function artSource(icon: string): Promise<string> {
   return hit;
 }
 
+<<<<<<< Updated upstream
 /** The picture's URL: on the CDN (Tencent's in simplified Chinese, the official one's otherwise), or the full URL it was
  * given (poe.ninja's own copies). Kept by its path, whichever CDN it came from. */
 export const artUrl = (icon: string) => (/^https?:\/\//.test(icon) ? icon : (isChinese() ? TENCENT_CDN : CDN) + icon.replace(/^\//, ""));
+=======
+/** The picture's URL: a full URL as given (poecurrency.top's icons), else a path on the game's CDN. */
+export const artUrl = (icon: string) => (/^https?:\/\//i.test(icon) ? icon : CDN + icon.replace(/^\//, ""));
+>>>>>>> Stashed changes
 
 /** A kept file that does not show (cut short, not a picture): removed, and the picture shown from its URL. */
 export function dropArt(icon: string): string {

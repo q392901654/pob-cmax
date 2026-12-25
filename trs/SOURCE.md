@@ -52,3 +52,12 @@ Tencent has no such version (poe2db gives the English), it is the Traditional ma
 format of them) and the bases no other file has: the official client's for Traditional Chinese and Korean; for
 Simplified Chinese the affixes the dictionary words and Tencent's client's format. Made by
 `bun scripts/magic-names.mjs`; it does not come from PoeCharm2.
+
+`zh-rCN/POBT-craft.csv` 与 `src/craft/data/poe2db-craft.json` 是做装用的精髓 / 合金 / 渎灵 / 熔炉印记 / 鲜血印记词缀，取自
+[流亡2编年史](https://poe2db.tw)（含 [Forgemarks](https://poe2db.tw/cn/Forgemarks)、[Bloodmarks](https://poe2db.tw/cn/Bloodmarks)），
+由 `bun scripts/craft-mods-poe2db.mjs` 生成（`--only forgemarks` 只刷新熔炉/鲜血部分）；CSV 只收其他文件没有的
+英文→简体行，JSON 供模拟器按来源分组。不来自 PoeCharm2。
+`zh-rCN/POBT-craft.csv` and `src/craft/data/poe2db-craft.json` hold crafting essence / alloy / desecrated /
+forgemark / bloodmark lines from [poe2db](https://poe2db.tw) (incl. Forgemarks & Bloodmarks), made by
+`bun scripts/craft-mods-poe2db.mjs` (`--only forgemarks` refreshes that slice); CSV adds missing EN→zh rows;
+JSON feeds the simulator's source groups. Not from PoeCharm2.

@@ -27,7 +27,13 @@ export function ItemArt(props: { icon?: string; name: string; size?: number; cla
           accessibilityLabel={props.name}
           onError={() => {
             const shown = fallback() ?? src()!;
+<<<<<<< Updated upstream
             if (/^https?:\/\//.test(shown) || !props.icon) failed.set(true);
+=======
+            // Full URLs (poecurrency.top) and CDN paths that already failed: stop. A kept file that will not show
+            // falls back to its URL once.
+            if (shown.startsWith(CDN) || /^https?:\/\//i.test(props.icon ?? "") || !props.icon) failed.set(true);
+>>>>>>> Stashed changes
             else fallback.set(dropArt(props.icon));
           }}
         />

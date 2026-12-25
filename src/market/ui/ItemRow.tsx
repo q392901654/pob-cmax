@@ -26,6 +26,8 @@ export function TagBadge(props: { tag: TagName }) {
 export interface ItemRowData {
   id: string;
   name: string;
+  /** Tencent's Chinese from poecurrency.top, when present. */
+  local?: string;
   category: string;
   chaos: number;
   spark?: number[];
@@ -35,12 +37,19 @@ export interface ItemRowData {
   borrowed?: boolean;
 }
 
+<<<<<<< Updated upstream
 export function ItemRow(props: { item: ItemRowData; divine: number; change: number | undefined; onPress: () => void; showTags?: boolean; selected?: boolean; testID?: string }) {
   return (
     <Row onPress={props.onPress} selected={props.selected} label={itemName(props.item.name)} testID={props.testID}>
+=======
+export function ItemRow(props: { item: ItemRowData; divine: number; change: number | undefined; onPress: () => void; showTags?: boolean; testID?: string }) {
+  const label = () => itemName(props.item.name, props.item.local);
+  return (
+    <Row onPress={props.onPress} label={label()} testID={props.testID}>
+>>>>>>> Stashed changes
       <ItemArt icon={props.item.icon} name={props.item.name} size={32} />
       <View class="flex-1 gap-0.5">
-        <Text class="text-sm text-foreground line-clamp-1">{itemName(props.item.name)}</Text>
+        <Text class="text-sm text-foreground line-clamp-1">{label()}</Text>
         <View class="flex-row flex-wrap items-center gap-1.5">
           <Text class="text-xs text-muted-foreground">{categoryLabel(props.item.category)}</Text>
           <If when={props.showTags}>

@@ -16,6 +16,7 @@ common:
   loadFailed: 加载失败
   disclaimer: 价格来自 poe.ninja，POBT 打开时每小时最多获取一次，随时变化；以游戏内实时价格为准。这里的机会是估算，不保证盈利。
   disclaimerShort: 价格仅供参考
+  disclaimerTencent: 腾讯服价格来自 poecurrency.top，POBT 打开时每小时最多获取一次，随时变化；以游戏内实时价格为准。
   notAffiliated: POBT 是第三方工具，与 Grinding Gear Games 没有任何关联，也未获其认可。
   level: "%{level} 级"
 
@@ -63,18 +64,18 @@ category:
   SoulCores: 灵核
   Idols: 雕像
   Runes: 符文
-  Ritual: 仪式
-  Expedition: 探险
+  Ritual: 驱灵仪式
+  Expedition: 先祖秘藏
   Delirium: 惊悸迷雾
   Breach: 裂隙
-  Verisium: 星辉矿石
+  Verisium: 维金
   UniqueWeapons: 传奇武器
   UniqueArmours: 传奇护甲
   UniqueAccessories: 传奇饰品
   UniqueFlasks: 传奇药剂
-  UniqueCharms: 传奇护符
+  UniqueCharms: 传奇咒符
   UniqueJewels: 传奇珠宝
-  UniqueSanctumRelics: 传奇圣物
+  UniqueSanctumRelics: 传奇遗物
   UniqueTablets: 传奇石板
 influence:
   Shaper: 塑界者
@@ -204,8 +205,8 @@ phrase:
   checkRate: 每一步先看兑换所的实时汇率，价差没了就停
 
 market:
-  borrowedShort: 带 ~ 的是借用国际服的参考价
-  borrowedHint: 腾讯服交易所没有传奇和部分物品的价格，带 ~ 的是借用国际服的价格，按神圣石换算。两个服的经济不同，买卖前请到交易网站核实。
+  borrowedShort: 腾讯服价格来自 poecurrency.top
+  borrowedHint: 腾讯服行情只使用 poecurrency.top 的交易所数据（通货、碎片、血脉宝石等），不含传奇。
   realms:
     pc: 国际服
     poe2: 国际服
@@ -248,6 +249,7 @@ market:
 search:
   placeholder: 搜索名称（中文或英文）
   label: 搜索
+  category: 类型
   item: 物品
   week: 7 天
   price: 价格
@@ -296,6 +298,7 @@ item:
   compareShort: 对比
   depth: "成交/挂单 %{n}"
   chartLabel: "价格走势，%{n} 天"
+  chartLabelHours: "价格走势，近 %{n} 个时点"
   firstDay: 从今天开始记录，明天起能看到曲线。
   zoneHigh: "贵 ≥ %{v}"
   zoneLow: "便宜 ≤ %{v}"
@@ -308,6 +311,7 @@ item:
   zones: "%{where}：便宜 ≤ %{cheap}，贵 ≥ %{dear}（近 30 天的 20% / 80% 分位）。"
   fromSpark: 记录的天数还少，曲线是 poe.ninja 近 7 天的走势；成交量从今天开始记录。
   fromNinja: 本机保存的天数还少，曲线用的是 poe.ninja 上通货交易所的每日成交。
+  fromPoecurrency: 本机保存的天数还少，曲线用的是 poecurrency.top 近 24 小时的报价（无 Token 上限）。
   seasonAligned: 对比线按赛季开始后的第几天对齐。
   pairBuys: "交易所里最常用 %{currency} 买卖：1 %{currency} 约换 %{rate} 个。"
   pairSells: "交易所里最常用 %{currency} 买卖：1 个约换 %{rate} %{currency}。"
@@ -347,6 +351,7 @@ ledger:
   title: 账本
   subtitle: 你的买卖记录和利润，保存在这台设备上
   add: 记一笔
+  sync: 同步卖出
   realized: 已实现利润
   held: 持有中（成本）
   closed: 已卖出
@@ -360,11 +365,13 @@ ledger:
   sell: 卖出
   sellPrice: 实际卖出单价
   sellLabel: 卖出单价
+  fillBuy: 填买入
   confirm: 确定
   noted: "记下了：%{profit}"
   bought: "%{day} 买入"
   sold: " · %{day} 卖出"
   holding: 持有中
+  pendingBuy: 待填买入
   deleteTitle: "删除 %{item} 这条记录？"
   deleteHint: 删除后无法恢复。
   deleteLabel: 删除记录
@@ -375,6 +382,19 @@ ledger:
   qty: 数量
   buy: 买入单价
   saved: 已记入账本
+  syncDone: "补全 %{filled} · 导入 %{imported}"
+  syncDonePending: "补全 %{filled} · 导入 %{imported}（请点「填买入」后才会计入利润）"
+  pendingBuyStat: 待填买入
+  pendingBuyCount: "%{n} 笔"
+  pendingSoldHint: "售出额 %{sold}，填买入价后才算已实现利润"
+  syncNoneNew: 没有新的售出记录
+  syncEmpty: 官网没有售出记录
+  syncNoLeague: 还没有当前联赛，先在标题栏选好腾讯服联赛
+  syncBadLeague: 联赛不对或官网不认，换标题栏的联赛再试
+  syncNeedsLogin: 需要登录腾讯服（填写 POESESSID）
+  syncRateLimited: "官网限流，约 %{n} 分钟后再试"
+  syncUnsupported: 当前服不支持同步卖出
+  syncFailed: "同步失败：%{error}"
 
 update:
   fetching: "更新行情中… %{done}/%{total}"
@@ -382,12 +402,15 @@ update:
   status: "%{league} · %{ago}更新"
   failed: 上次更新失败
   failedToast: "更新失败：%{error}"
-  fresh: 已经是最新的；poe.ninja 每小时最多请求一次
+  fresh: 已经是最新的
+  freshTencent: 已经是最新的
   done: 行情已更新
   refresh: 更新行情
   offline: "离线 · 数据更新于 %{ago}"
   offlineEmpty: 离线：连不上 poe.ninja（可能需要代理）
+  offlineEmptyTencent: 离线：连不上 poecurrency.top（可能需要代理）
   offlineToast: 连不上 poe.ninja，显示的是本机保存的行情。可能需要代理：在启动器的「网络代理」中设置。
+  offlineToastTencent: 连不上 poecurrency.top，显示的是本机保存的行情。可能需要代理：在启动器的「网络代理」中设置。
   stale: "更新失败 · 数据更新于 %{ago}"
 
 settings:
@@ -397,7 +420,7 @@ settings:
   languageHint: 物品名称跟着切换；中文使用腾讯服的译名
   system: 跟随系统
   interval: 检查提醒的间隔
-  intervalHint: 行情本身每小时最多更新一次；只在 POBT 打开时检查提醒
+  intervalHint: 后台行情每小时最多自动更新一次，手动刷新随时可用；只在 POBT 打开时检查提醒
   minutes: "%{n} 分钟"
   hour: 1 小时
   notifications: 系统通知
@@ -408,9 +431,10 @@ settings:
   data: 行情数据
   noData: 还没有行情
   updatedAt: "%{league} · %{ago}更新"
-  limit: "POBT 每 %{minutes} 分钟最多请求一次 poe.ninja，并且只在打开时请求。"
-  nextNow: 现在就可以更新。
-  nextAt: "%{minutes} 分钟后可以再次更新。"
+  limit: "后台最多每 %{minutes} 分钟自动向 poe.ninja 请求一次；点「立即更新」可随时强制刷新。"
+  limitTencent: "后台最多每 %{minutes} 分钟自动向 poecurrency.top 请求一次；点「立即更新」可随时强制刷新。"
+  nextNow: 现在会自动更新；也可随时手动刷新。
+  nextAt: "%{minutes} 分钟后会自动更新；也可随时手动刷新。"
   updateNow: 立即更新
   history: 已保存的价格历史
   historyLeague: "%{league}：%{from} – %{to}"
@@ -538,7 +562,7 @@ patch:
   undoneShort: 已被游戏更新还原
   afterUpdate: 游戏每次更新都会把名字恢复原样，更新后需要重新打补丁。
   refreshPrices: 重新获取价格
-  borrowed: 腾讯服市场缺的价格（主要是传奇）借用国际服的，按神圣石换算，标签以 ~ 开头。
+  borrowed: 腾讯服价格仅来自 poecurrency.top（交易所通货等），不含传奇。
   progress: 打补丁进度
   step:
     prices: 获取价格
@@ -758,7 +782,7 @@ leveling:
 price:
   slow: 交易网站没有及时返回
   title: 查价
-  subtitle: 在游戏里复制物品，用交易网站的实时挂单查价
+  subtitle: 在游戏里复制物品查价：可堆叠通货取行情，其他取交易网站挂单
   how: 查价方式
   hotkey: 快捷键
   shortcut: 按键
@@ -782,6 +806,11 @@ price:
   fulfill: 可成交
   youHave: 你有
   stack: 一组
+  fromMarket: 行情
+  unitPrice: 单价
+  refresh: 刷新
+  notInMarket: 行情里没有这件通货
+  noMarket: 还没有行情数据：请先打开市集页更新
   ago:
     now: 刚刚
     minutes: "%{n} 分钟前"
@@ -816,6 +845,18 @@ price:
   fractured: 破裂
   split: 分裂
   synthesised: 忆境
+  sanctified: 圣化
+  twiceCorrupted: 双倍腐化
+  desecrated: 渎灵
+  veiled: 未揭露
+  crafted: 工艺
+  mutated: 培育瓦尔传奇
+  foreseeing: 预知未来
+  spirit: 精魂
+  block: 格挡
+  reloadTime: 装填时间
+  gemSockets: 宝石插槽
+  listingPreview: 物品
   influence:
     shaper: 塑界者
     elder: 裂界者
@@ -916,7 +957,7 @@ price:
   search: 搜索
   tradeHint: 在交易网站打开这个搜索
   close: 关闭
-  notes: 价格是标题栏所选游戏和服务器的交易网站实时挂单（通货和命运卡取自通货交易），搜索方式参照 Awakened PoE Trade。POBT 只读取游戏复制出的文字：它像你一样按下 Ctrl+C。
+  notes: 可堆叠通货直接取市集「行情」单价（poe.ninja / poecurrency.top）；其他物品是标题栏所选服务器交易网站的实时挂单（命运卡取自通货交易），搜索方式参照 Awakened PoE Trade。POBT 只读取游戏复制出的文字：它像你一样按下 Ctrl+C。
   rarity:
     normal: 普通
     magic: 魔法
